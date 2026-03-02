@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Dashboard Piket — SMA Cikancung</title>
+<link rel="stylesheet" href="/css/main.css">
+</head><body>
+<div class="bg-fixed bg-gradient"></div><div class="bg-fixed bg-grid"></div>
+<%- include('partials/navbar') %>
+<div class="page">
+  <div class="page-hd">
+    <div><div class="page-title">🏫 Dashboard <span>Guru Piket</span></div><div class="page-sub"><%= today %></div></div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <button class="btn btn-danger" onclick="if(confirm('Tandai semua yang belum scan sebagai alpha?'))massAlpha()">❌ Alpha Massal</button>
+      <span class="role-badge rb-scanner">🏫 GURU PIKET</span>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="sc c-green"><div class="sc-icon">✅</div><div class="sc-val" data-n="<%= stats.hadir||0 %>">0</div><div class="sc-lbl">Hadir</div><div class="sc-glow"></div></div>
+    <div class="sc c-warn"><div class="sc-icon">⏰</div><div class="sc-val" data-n="<%= stats.terlambat||0 %>">0</div><div class="sc-lbl">Terlambat</div><div class="sc-glow"></div></div>
+    <div class="sc c-danger"><div class="sc-icon">❌</div><div class="sc-val" data-n="<%= notScanned.length %>">0</div><div class="sc-lbl">Belum Scan</div><div class="sc-glow"></div></div>
+    <div class="sc c-sky"><div class="sc-icon">📊</div><div class="sc-val" data-n="<%= stats.total||0 %>">0</div><div class="sc-lbl">Total Scan</div><div class="sc-glow"></div></div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">⚠️ Belum Scan Hari Ini <span class="card-tag"><%= notScanned.length %></span></div>
+      <% if(!notScanned.length){ %>
+      <div style="text-align:center;padding:40px;color:var(--dim2)"><div style="font-size:36px;margin-bottom:10px">🎉</div>Semua siswa sudah absen!</div>
+      <% } else { %>
+      <div class="search-row">
+        <input type="text" class="search-in" placeholder="🔍 Cari nama..." oninput="filterNS(this.value)">
+      </div>
+      <div style="max-height:460px;overflow-y:auto">
+        <div id="nsList">
+          <% notScanned.forEach((s,i)=>{ %>
+          <div class="log-item" data-n="<%= s.name.toLowerCase() %>">
+            <div class="stu-av" style="background:linear-gradient(135deg,hsl(<%=(i*53)%360%>,60%,30%),hsl(<%=(i*53+60)%360%>,60%,20%))"><%= s.name.charAt(0) %></div>
+            <div style="flex:1">
+              <div style="font-weight:600;font-size:13px"><%= s.name %></div>
+              <div style="font-size:11px;color:var(--dim2)"><%= s.class_name %> · <%= s.nis %></div>
+            </div>
+            <button class="btn btn-ghost btn-xs" onclick="inputPiket('<%= s.id %>','<%= s.name %>')">Input</button>
+          </div>
+          <% }) %>
+        </div>
+      </div>
+      <% } %>
+    </div>
+
+    <div class="card">
+      <div class="card-title">✅ Sudah Scan <span class="card-tag"><%= scannedToday.length %></span></div>
+      <div style="max-height:520px;overflow-y:auto">
+        <% scannedToday.forEach(l=>{ %>
+        <div class="log-item">
+          <div class="log-dot" style="background:<%=l.status==='hadir'?'var(--success)':l.status==='terlambat'?'var(--warn)':l.status==='izin'?'var(--purple)':'var(--sky)'%>"></div>
+          <div style="flex:1">
+            <div style="font-weight:600;font-size:13px"><%= l.student_name %></div>
+            <div style="font-size:11px;color:var(--dim2)"><%= l.class_name %></div>
+          </div>
+          <span class="badge b-<%= l.status %>"><%= l.status.toUpperCase() %></span>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--dim2)"><%= l.scan_time %></div>
+        </div>
+        <% }) %>
+        <% if(!scannedToday.length){ %>
+        <div style="text-align:center;padding:40px;color:var(--dim2)">Belum ada scan hari ini</div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Input Modal -->
+<div class="modal-bg" id="piketModal" style="display:none">
+  <div class="modal-box">
+    <div class="modal-title">📝 Input Absensi Piket</div>
+    <div id="piketInfo" style="padding:10px 12px;background:var(--glass);border:1px solid var(--gb);border-radius:9px;font-size:13px;color:var(--dim);margin-bottom:16px"></div>
+    <div class="fg"><label>Status</label>
+      <select id="piketStatus">
+        <option value="izin">📝 Izin</option>
+        <option value="sakit">🤒 Sakit</option>
+        <option value="alpha">❌ Alpha</option>
+      </select>
+    </div>
+    <div class="fg"><label>Keterangan</label><textarea id="piketNotes" placeholder="Keterangan..."></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-sky" onclick="submitPiket()">✓ Simpan</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('piketModal').style.display='none'">Batal</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let selPiketId='';
+document.querySelectorAll('.sc-val[data-n]').forEach(el=>{
+  const t=parseInt(el.dataset.n)||0;let c=0;const s=Math.max(1,t/60);
+  const tm=setInterval(()=>{c=Math.min(c+s,t);el.textContent=Math.round(c);if(c>=t)clearInterval(tm)},16);
+});
+function filterNS(q){q=q.toLowerCase();document.querySelectorAll('#nsList .log-item').forEach(r=>{r.style.display=(!q||r.dataset.n.includes(q))?'':'none'})}
+function inputPiket(id,name){selPiketId=id;document.getElementById('piketInfo').textContent='Siswa: '+name;document.getElementById('piketModal').style.display='flex'}
+async function submitPiket(){
+  const res=await fetch('/api/manual-absence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({student_id:selPiketId,status:document.getElementById('piketStatus').value,notes:document.getElementById('piketNotes').value})});
+  const d=await res.json();
+  if(d.success){document.getElementById('piketModal').style.display='none';location.reload()}else alert(d.message);
+}
+async function massAlpha(){
+  const res=await fetch('/api/mass-alpha',{method:'POST',headers:{'Content-Type':'application/json'}});
+  const d=await res.json();
+  alert(d.message);
+  if(d.success)location.reload();
+}
+</script>
+</body></html>

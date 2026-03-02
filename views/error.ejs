@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="id"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Error — SMA Cikancung</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Syne',sans-serif;background:#020617;color:#f8fafc;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
+.box{max-width:400px}
+.icon{font-size:64px;margin-bottom:20px}
+.title{font-size:30px;font-weight:800;color:#ef4444;margin-bottom:10px}
+.detail{font-size:14px;color:#64748b;margin-bottom:28px;line-height:1.6}
+.btn{display:inline-block;padding:12px 28px;background:linear-gradient(135deg,#00c8ff,#0090d4);color:#000;border-radius:10px;font-weight:800;text-decoration:none;transition:all .3s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,200,255,.3)}
+.back{display:inline-block;margin-left:10px;padding:12px 20px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;color:#64748b;font-weight:700;text-decoration:none;transition:all .2s}
+.back:hover{color:#f8fafc;border-color:rgba(255,255,255,.2)}
+</style>
+</head><body>
+<div class="box">
+  <div class="icon">⚠️</div>
+  <div class="title"><%= typeof message !== 'undefined' ? message : 'Terjadi Kesalahan' %></div>
+  <div class="detail"><%= typeof detail !== 'undefined' ? detail : 'Maaf, terjadi kesalahan pada sistem.' %></div>
+  <a href="/dashboard" class="btn">🏠 Ke Dashboard</a>
+  <a href="javascript:history.back()" class="back">← Kembali</a>
+</div>
+</body></html>

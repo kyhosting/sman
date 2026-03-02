@@ -1,0 +1,76 @@
+<%
+const roleLabel = {admin:'⚙️ Admin',kepsek:'👑 Kepala Sekolah',wali_kelas:'👨‍🏫 Wali Kelas',bk:'🧑‍💼 BK',scanner:'📷 Scanner',guru_piket:'🏫 Guru Piket'}[user.role]||user.role;
+const roleClass = {admin:'rb-admin',kepsek:'rb-kepsek',wali_kelas:'rb-wali',bk:'rb-bk',scanner:'rb-scanner',guru_piket:'rb-scanner'}[user.role]||'rb-admin';
+const avatarBg = {admin:'linear-gradient(135deg,#00c8ff,#0090d4)',kepsek:'linear-gradient(135deg,#f0b429,#d97706)',wali_kelas:'linear-gradient(135deg,#8b5cf6,#6d28d9)',bk:'linear-gradient(135deg,#ef4444,#b91c1c)',scanner:'linear-gradient(135deg,#22c55e,#16a34a)',guru_piket:'linear-gradient(135deg,#06b6d4,#0891b2)'}[user.role]||'linear-gradient(135deg,#475569,#334155)';
+%>
+<nav class="navbar">
+  <a class="nb-brand" href="/">
+    <div class="nb-icon">🎓</div>
+    <div>
+      <div class="nb-school">SMA NEGERI 1 CIKANCUNG</div>
+      <div class="nb-sub">SMART SYSTEM 2026 · KIKI FAIZAL</div>
+    </div>
+  </a>
+  <div class="nb-center">
+    <div class="nb-date" id="nbDate">—</div>
+    <div class="nb-time" id="nbTime">--:--:--</div>
+  </div>
+  <div class="nb-right">
+    <div class="nb-notif" onclick="toggleNotif()" title="Notifikasi">
+      🔔
+      <div class="notif-badge" id="notifBadge" style="display:none">0</div>
+    </div>
+    <div class="nb-user">
+      <div class="nb-avatar" style="background:<%= avatarBg %>"><%= user.name.charAt(0) %></div>
+      <div>
+        <div class="nb-name"><%= user.name.length > 22 ? user.name.slice(0,22)+'…' : user.name %></div>
+        <div class="nb-role"><%= roleLabel %></div>
+      </div>
+    </div>
+    <a href="/logout" class="btn-out">Keluar</a>
+  </div>
+</nav>
+
+<div class="notif-drop" id="notifDrop" style="display:none">
+  <div class="notif-head">
+    <div class="notif-head-title">🔔 Notifikasi</div>
+    <div class="notif-head-btn" onclick="markAllRead()">Tandai semua dibaca</div>
+  </div>
+  <div id="notifList"><div class="notif-empty">Tidak ada notifikasi baru</div></div>
+</div>
+
+<script>
+(function(){
+  function tick(){
+    const now=new Date();
+    const opts={timeZone:'Asia/Jakarta',hour12:false};
+    const h=now.toLocaleString('id-ID',{...opts,hour:'2-digit'}).padStart(2,'0');
+    const m=now.toLocaleString('id-ID',{...opts,minute:'2-digit'}).padStart(2,'0');
+    const s=now.toLocaleString('id-ID',{...opts,second:'2-digit'}).padStart(2,'0');
+    const dateStr=now.toLocaleDateString('id-ID',{...opts,weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    document.getElementById('nbTime').textContent=`${h}:${m}:${s} WIB`;
+    document.getElementById('nbDate').textContent=dateStr;
+  }
+  tick();setInterval(tick,1000);
+
+  async function loadNotif(){
+    try{
+      const r=await fetch('/api/notifications');
+      const data=await r.json();
+      const badge=document.getElementById('notifBadge');
+      const list=document.getElementById('notifList');
+      if(data.length>0){
+        badge.style.display='flex';badge.textContent=data.length>9?'9+':data.length;
+        list.innerHTML=data.map(n=>`<div class="notif-item" onclick="readNotif('${n.id}')"><div class="notif-ico">⚠️</div><div><div class="notif-n">${n.student_name} · ${n.class_name}</div><div class="notif-m">${n.message}</div></div></div>`).join('');
+      }else{badge.style.display='none';list.innerHTML='<div class="notif-empty">Semua sudah dibaca ✓</div>'}
+    }catch(e){}
+  }
+
+  window.toggleNotif=function(){const d=document.getElementById('notifDrop');d.style.display=d.style.display==='none'?'block':'none';if(d.style.display==='block')loadNotif()};
+  window.readNotif=async function(id){await fetch(`/api/notifications/${id}/read`,{method:'POST'});loadNotif()};
+  window.markAllRead=async function(){await fetch('/api/notifications/read-all',{method:'POST'});loadNotif()};
+
+  document.addEventListener('click',e=>{if(!e.target.closest('.nb-notif')&&!e.target.closest('#notifDrop'))document.getElementById('notifDrop').style.display='none'});
+  loadNotif();setInterval(loadNotif,30000);
+})();
+</script>

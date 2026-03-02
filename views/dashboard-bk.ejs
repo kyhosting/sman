@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Dashboard BK — SMA Cikancung</title>
+<link rel="stylesheet" href="/css/main.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+</head><body>
+<div class="bg-fixed bg-gradient"></div><div class="bg-fixed bg-grid"></div>
+<%- include('partials/navbar') %>
+
+<div class="modal-bg" id="actionModal" style="display:none">
+  <div class="modal-box">
+    <div class="modal-title">✏️ Tindakan Pembinaan</div>
+    <div id="actionInfo" style="padding:10px 12px;background:var(--glass);border:1px solid var(--gb);border-radius:9px;font-size:13px;color:var(--dim);margin-bottom:16px"></div>
+    <div class="fg"><label>Status Pembinaan</label>
+      <select id="actStatus"><option value="aktif">🔴 Aktif</option><option value="proses">🟡 Dalam Proses</option><option value="selesai">🟢 Selesai</option></select>
+    </div>
+    <div class="fg"><label>Catatan Tindakan</label><textarea id="actNotes" placeholder="Tulis tindakan yang telah dilakukan..." rows="4"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-sky" onclick="submitAction()">💾 Simpan</button>
+      <button class="btn btn-ghost" onclick="closeAction()">Batal</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="histModal" style="display:none">
+  <div class="modal-box" style="max-width:560px">
+    <div class="modal-title" id="histTitle">📋 Riwayat</div>
+    <div id="histContent" style="max-height:360px;overflow-y:auto"></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="document.getElementById('histModal').style.display='none'" style="width:100%">Tutup</button></div>
+  </div>
+</div>
+
+<div class="page">
+  <div class="page-hd">
+    <div><div class="page-title">🧑‍💼 Dashboard <span>Bimbingan Konseling</span></div><div class="page-sub"><%= today %></div></div>
+    <span class="role-badge rb-bk">🧑‍💼 GURU BK</span>
+  </div>
+
+  <div class="stats-grid">
+    <div class="sc c-danger"><div class="sc-icon">🚨</div><div class="sc-val" data-n="<%= stats.total_aktif %>">0</div><div class="sc-lbl">Perlu Tindakan</div><div class="sc-glow"></div></div>
+    <div class="sc c-warn"><div class="sc-icon">⚙️</div><div class="sc-val" data-n="<%= stats.total_proses %>">0</div><div class="sc-lbl">Dalam Proses</div><div class="sc-glow"></div></div>
+    <div class="sc c-green"><div class="sc-icon">✅</div><div class="sc-val" data-n="<%= stats.total_selesai %>">0</div><div class="sc-lbl">Selesai Dibina</div><div class="sc-glow"></div></div>
+    <div class="sc c-sky"><div class="sc-icon">📊</div><div class="sc-val" data-n="<%= bkStudents.length %>">0</div><div class="sc-lbl">Total Kasus</div><div class="sc-glow"></div></div>
+  </div>
+
+  <% if(riskStudents.length){ %>
+  <div style="padding:16px 20px;background:rgba(139,92,246,0.08);border:1px solid rgba(139,92,246,0.2);border-radius:14px;margin-bottom:20px">
+    <div style="font-size:13px;font-weight:700;color:#c4b5fd;margin-bottom:10px">🤖 Deteksi Risiko AI — Siswa berisiko absen berulang (7 hari terakhir)</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <% riskStudents.forEach(s=>{ %>
+      <div style="padding:6px 12px;background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.2);border-radius:8px;font-size:12px;color:#c4b5fd"><strong><%= s.name %></strong> · <%= s.class_name %> · <span style="color:var(--danger)"><%= s.absent_count %>×</span></div>
+      <% }) %>
+    </div>
+  </div>
+  <% } %>
+
+  <div class="card">
+    <div class="card-title">🔴 Daftar Siswa Monitoring BK</div>
+    <div class="search-row">
+      <input type="text" class="search-in" placeholder="🔍 Cari siswa..." oninput="filterBK(this.value)">
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-ghost btn-sm" onclick="filterStatus('all')">Semua</button>
+        <button class="btn btn-sm" style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);color:#fca5a5" onclick="filterStatus('aktif')">Aktif</button>
+        <button class="btn btn-sm" style="background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.2);color:#fde68a" onclick="filterStatus('proses')">Proses</button>
+        <button class="btn btn-sm" style="background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.2);color:#86efac" onclick="filterStatus('selesai')">Selesai</button>
+      </div>
+    </div>
+    <div id="bkList">
+      <% if(!bkStudents.length){ %>
+      <div style="text-align:center;padding:60px;color:var(--dim2)"><div style="font-size:48px;margin-bottom:12px">🎉</div><div>Tidak ada siswa yang perlu monitoring BK!</div></div>
+      <% } %>
+      <% bkStudents.forEach((s,i)=>{ %>
+      <div class="bk-card <%= s.total_late>=5?'high':'' %>" data-status="<%= s.status %>" data-name="<%= s.name.toLowerCase() %>" style="animation-delay:<%= i*0.04 %>s">
+        <div class="bk-late"><div class="bk-late-val"><%= s.total_late %></div><div class="bk-late-lbl">KALI</div></div>
+        <div class="bk-av" style="background:<%=s.status==='aktif'?'rgba(239,68,68,.15)':s.status==='proses'?'rgba(245,158,11,.15)':'rgba(34,197,94,.15)'%>;border:1px solid <%=s.status==='aktif'?'rgba(239,68,68,.25)':s.status==='proses'?'rgba(245,158,11,.25)':'rgba(34,197,94,.25)'%>"><%= s.name.charAt(0) %></div>
+        <div class="bk-info">
+          <div class="bk-name"><%= s.name %></div>
+          <div class="bk-meta"><span>🎓 <%= s.class_name %></span><span>🪪 <%= s.nis %></span><span>💎 <%= s.total_points %> poin</span><span class="badge b-<%= s.status %>"><%= s.status.toUpperCase() %></span></div>
+          <% if(s.action_notes){ %><div style="font-size:12px;color:var(--dim);padding:8px;background:var(--glass);border-radius:8px;margin-bottom:8px;line-height:1.4">📝 <%= s.action_notes %></div><% } %>
+          <div class="bk-actions">
+            <button class="btn btn-sky btn-sm" onclick="openAction('<%= s.id %>','<%= s.student_id %>','<%= s.name %>','<%= s.class_name %>',<%= s.total_late %>,'<%= s.status %>',`<%= (s.action_notes||'').replace(/`/g,'\\`') %>`)">✏️ Tindakan</button>
+            <button class="btn btn-ghost btn-sm" onclick="showHistory('<%= s.student_id %>','<%= s.name %>')">📋 Riwayat</button>
+          </div>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+</div>
+
+<script>
+let cBkId='',cStuId='';
+document.querySelectorAll('.sc-val[data-n]').forEach(el=>{const t=parseInt(el.dataset.n)||0;let c=0;const s=Math.max(1,t/60);const tm=setInterval(()=>{c=Math.min(c+s,t);el.textContent=Math.round(c);if(c>=t)clearInterval(tm)},16)});
+function filterBK(q){q=q.toLowerCase();document.querySelectorAll('.bk-card').forEach(c=>{c.style.display=(!q||c.dataset.name.includes(q))?'':'none'})}
+function filterStatus(s){document.querySelectorAll('.bk-card').forEach(c=>{c.style.display=(s==='all'||c.dataset.status===s)?'':'none'})}
+function openAction(bkId,stuId,name,cls,late,status,notes){cBkId=bkId;cStuId=stuId;document.getElementById('actionInfo').innerHTML=`<strong>${name}</strong> · ${cls}<br><span style="color:var(--danger)">Terlambat ${late}×</span>`;document.getElementById('actStatus').value=status;document.getElementById('actNotes').value=notes;document.getElementById('actionModal').style.display='flex'}
+function closeAction(){document.getElementById('actionModal').style.display='none'}
+async function submitAction(){
+  const res=await fetch('/api/bk/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({bk_id:cBkId,action_notes:document.getElementById('actNotes').value,status:document.getElementById('actStatus').value})});
+  const d=await res.json();if(d.success){closeAction();location.reload()}
+}
+async function showHistory(stuId,name){
+  document.getElementById('histTitle').textContent='📋 Riwayat — '+name;
+  document.getElementById('histModal').style.display='flex';
+  document.getElementById('histContent').innerHTML='<div style="text-align:center;padding:20px;color:var(--dim2)">Memuat...</div>';
+  const r=await fetch('/api/bk/history/'+stuId);const d=await r.json();
+  const late=d.logs.filter(l=>l.status==='terlambat');
+  let html=`<div style="font-size:12px;color:var(--dim2);margin-bottom:12px">Total: ${d.logs.length} absensi · <span style="color:var(--danger)">${late.length} keterlambatan</span></div>`;
+  if(!late.length)html+='<div style="text-align:center;color:var(--dim2);padding:20px">Tidak ada riwayat terlambat</div>';
+  late.forEach(l=>{html+=`<div style="display:flex;justify-content:space-between;padding:9px 12px;background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.12);border-radius:8px;margin-bottom:5px;font-size:12px"><span style="font-family:'JetBrains Mono',monospace">${l.scan_date}</span><span style="color:var(--warn)">${l.scan_time}</span><span style="color:var(--danger)">+${l.late_minutes}m</span><span style="color:var(--dim2)">-${l.point_deduction}p</span></div>`});
+  document.getElementById('histContent').innerHTML=html;
+}
+</script>
+</body></html>

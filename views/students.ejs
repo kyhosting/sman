@@ -1,0 +1,107 @@
+<!-- views/students.ejs -->
+<!DOCTYPE html>
+<html lang="id"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Data Siswa — SMA Cikancung</title>
+<link rel="stylesheet" href="/css/main.css">
+</head><body>
+<div class="bg-fixed bg-gradient"></div><div class="bg-fixed bg-grid"></div>
+<%- include('partials/navbar') %>
+<div class="page">
+  <div class="page-hd">
+    <div><div class="page-title">🎓 Data <span>Siswa</span></div><div class="page-sub">Pilih kelas untuk melihat daftar siswa</div></div>
+    <% if(user.role==='admin'){ %>
+    <button class="btn btn-sky" onclick="document.getElementById('addModal').style.display='flex'">+ Tambah Siswa</button>
+    <% } %>
+  </div>
+
+  <% if(user.role==='admin'){ %>
+  <div class="modal-bg" id="addModal" style="display:none">
+    <div class="modal-box">
+      <div class="modal-title">+ Tambah Siswa Baru</div>
+      <div class="fg"><label>NIS</label><input type="text" id="aNis" placeholder="cth: 20260001"></div>
+      <div class="fg"><label>Nama Lengkap</label><input type="text" id="aName" placeholder="Nama siswa"></div>
+      <div class="fg"><label>Tanggal Lahir</label><input type="date" id="aBirth"></div>
+      <div class="fg"><label>Kelas</label>
+        <select id="aClass">
+          <% classes.forEach(c=>{ %><option value="<%= c.id %>"><%= c.name %></option><% }) %>
+        </select>
+      </div>
+      <div class="fg"><label>Nama Orang Tua</label><input type="text" id="aParent"></div>
+      <div class="fg"><label>No. WA Orang Tua</label><input type="text" id="aPhone" placeholder="08xx..."></div>
+      <div class="fg"><label>Alamat</label><input type="text" id="aAddr"></div>
+      <div class="modal-footer">
+        <button class="btn btn-sky" onclick="addStudent()">✓ Simpan</button>
+        <button class="btn btn-ghost" onclick="document.getElementById('addModal').style.display='none'">Batal</button>
+      </div>
+      <div id="addMsg" style="margin-top:10px;font-size:12px"></div>
+    </div>
+  </div>
+  <% } %>
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px">
+    <% ['10','11','12'].forEach(grade=>{ %>
+    <div style="font-size:11px;font-weight:700;color:var(--dim2);display:flex;align-items:center;gap:6px;padding:6px 0">Kelas <%= grade %>:</div>
+    <% classes.filter(c=>c.grade==grade).forEach(c=>{ %>
+    <a href="/students?class_id=<%= c.id %>" class="btn btn-ghost btn-sm <%= selectedClass&&selectedClass.id===c.id?'btn-sky':'' %>"><%= c.name %></a>
+    <% }) %>
+    <% }) %>
+  </div>
+
+  <% if(selectedClass){ %>
+  <div class="card">
+    <div class="card-title">📋 Kelas <%= selectedClass.name %> <span class="card-tag"><%= students.length %> Siswa</span>
+      <% if(user.role==='admin'){ %><a href="/qr-class/<%= selectedClass.id %>" target="_blank" class="btn btn-ghost btn-xs" style="margin-left:8px">🔲 Cetak Semua QR</a><% } %>
+    </div>
+    <% if(!students.length){ %>
+    <div style="text-align:center;padding:60px;color:var(--dim2)">
+      <div style="font-size:40px;margin-bottom:12px">📋</div>
+      <div style="font-size:15px;font-weight:600;color:var(--sky);margin-bottom:6px">Kelas ini belum memiliki siswa</div>
+      <div style="font-size:13px">Tambahkan siswa menggunakan tombol "+ Tambah Siswa" di atas</div>
+    </div>
+    <% } else { %>
+    <div class="search-row">
+      <input type="text" class="search-in" placeholder="🔍 Cari nama atau NIS..." oninput="filterTable(this.value)">
+    </div>
+    <div class="tbl-wrap">
+      <table id="mt">
+        <thead><tr><th>No</th><th>NIS</th><th>Nama</th><th>Tgl Lahir</th><th>Terlambat</th><th>Poin</th><th>BK</th><th>Aksi</th></tr></thead>
+        <tbody>
+          <% students.forEach((s,i)=>{ %>
+          <tr data-s="<%= s.name.toLowerCase() %> <%= s.nis %>">
+            <td style="color:var(--dim2)"><%= i+1 %></td>
+            <td><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim)"><%= s.nis %></span></td>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="stu-av" style="background:linear-gradient(135deg,hsl(<%=(i*51)%360%>,60%,30%),hsl(<%=(i*51+60)%360%>,60%,20%))"><%= s.name.charAt(0) %></div>
+                <strong style="font-size:13px"><%= s.name %></strong>
+              </div>
+            </td>
+            <td style="font-size:12px;color:var(--dim)"><%= s.birth_date %></td>
+            <td><span style="font-weight:800;color:<%=s.late_count>=3?'var(--danger)':s.late_count>0?'var(--warn)':'var(--dim2)'%>"><%= s.late_count %>×</span></td>
+            <td><span style="font-weight:700;color:<%=s.total_points<80?'var(--danger)':s.total_points<90?'var(--warn)':'var(--success)'%>"><%= s.total_points %></span></td>
+            <td><%=s.late_count>=3?'<span class="badge b-bk">BK</span>':'<span style="color:var(--dim2);font-size:11px">—</span>'%></td>
+            <td>
+              <a href="/qr/<%= s.id %>" target="_blank" class="btn btn-ghost btn-xs">🔲 QR</a>
+            </td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+  <% } %>
+</div>
+<script>
+function filterTable(q){q=q.toLowerCase();document.querySelectorAll('#mt tbody tr').forEach(r=>{r.style.display=(!q||r.dataset.s.includes(q))?'':'none'})}
+async function addStudent(){
+  const body={nis:document.getElementById('aNis').value,name:document.getElementById('aName').value,birth_date:document.getElementById('aBirth').value,class_id:document.getElementById('aClass').value,parent_name:document.getElementById('aParent').value,parent_phone:document.getElementById('aPhone').value,address:document.getElementById('aAddr').value};
+  const res=await fetch('/api/students',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await res.json();
+  const msg=document.getElementById('addMsg');
+  if(d.success){msg.style.color='var(--success)';msg.textContent='✅ Siswa berhasil ditambahkan!';setTimeout(()=>location.reload(),1000)}
+  else{msg.style.color='var(--danger)';msg.textContent='❌ '+d.message}
+}
+</script>
+</body></html>

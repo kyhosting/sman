@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Dashboard Wali Kelas — SMA Cikancung</title>
+<link rel="stylesheet" href="/css/main.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+</head><body>
+<div class="bg-fixed bg-gradient"></div><div class="bg-fixed bg-grid"></div>
+<%- include('partials/navbar') %>
+
+<!-- Manual absen modal -->
+<div class="modal-bg" id="absenModal" style="display:none">
+  <div class="modal-box">
+    <div class="modal-title">📝 Input Absensi Manual</div>
+    <div id="modalStuInfo" style="padding:10px 12px;background:var(--glass);border:1px solid var(--gb);border-radius:9px;font-size:13px;color:var(--dim);margin-bottom:16px"></div>
+    <div class="fg"><label>Status</label><select id="mStatus"><option value="izin">📝 Izin</option><option value="sakit">🤒 Sakit</option><option value="alpha">❌ Alpha</option></select></div>
+    <div class="fg"><label>Keterangan</label><textarea id="mNotes" placeholder="Keterangan tambahan..."></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-sky" onclick="submitAbsen()">✓ Simpan</button>
+      <button class="btn btn-ghost" onclick="closeAbsen()">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Leave approval modal -->
+<div class="modal-bg" id="leaveModal" style="display:none">
+  <div class="modal-box">
+    <div class="modal-title">📋 Permohonan Izin</div>
+    <div id="leaveInfo" style="padding:10px 12px;background:var(--glass);border:1px solid var(--gb);border-radius:9px;font-size:13px;color:var(--dim);margin-bottom:16px"></div>
+    <div class="modal-footer">
+      <button class="btn btn-sky" onclick="actionLeave('approve')">✓ Setujui</button>
+      <button class="btn btn-danger" onclick="actionLeave('reject')">✗ Tolak</button>
+      <button class="btn btn-ghost" onclick="closeLeave()">Batal</button>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+  <div class="page-hd">
+    <div>
+      <div class="page-title">👨‍🏫 Kelas <span><%= myClass.name %></span></div>
+      <div class="page-sub"><%= today %> · <%= user.name %></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span class="role-badge rb-wali">👨‍🏫 WALI KELAS</span>
+      <a href="/qr-class/<%= myClass.id %>" target="_blank" class="btn btn-ghost btn-sm">🔲 Cetak QR Kelas</a>
+    </div>
+  </div>
+
+  <!-- Pending leave alert -->
+  <% if(pendingLeave.length){ %>
+  <div style="padding:14px 18px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);border-radius:12px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+    <span style="font-size:13px;font-weight:600;color:#fde68a">⚠️ <%= pendingLeave.length %> permohonan izin menunggu persetujuan</span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <% pendingLeave.forEach(lr=>{ %>
+      <button class="btn btn-ghost btn-sm" onclick="openLeave('<%= lr.id %>','<%= lr.student_name %>','<%= lr.reason %>','<%= lr.type %>')"><%= lr.student_name %></button>
+      <% }) %>
+    </div>
+  </div>
+  <% } %>
+
+  <div class="stats-grid">
+    <div class="sc c-green"><div class="sc-icon">✅</div><div class="sc-val" data-n="<%= todayStats.hadir||0 %>">0</div><div class="sc-lbl">Hadir</div><div class="sc-glow"></div></div>
+    <div class="sc c-warn"><div class="sc-icon">⏰</div><div class="sc-val" data-n="<%= todayStats.terlambat||0 %>">0</div><div class="sc-lbl">Terlambat</div><div class="sc-glow"></div></div>
+    <div class="sc c-purple"><div class="sc-icon">📝</div><div class="sc-val" data-n="<%= todayStats.izin||0 %>">0</div><div class="sc-lbl">Izin</div><div class="sc-glow"></div></div>
+    <div class="sc c-sky"><div class="sc-icon">🤒</div><div class="sc-val" data-n="<%= todayStats.sakit||0 %>">0</div><div class="sc-lbl">Sakit</div><div class="sc-glow"></div></div>
+    <div class="sc c-danger"><div class="sc-icon">❌</div><div class="sc-val" data-n="<%= todayStats.alpha||0 %>">0</div><div class="sc-lbl">Alpha</div><div class="sc-glow"></div></div>
+    <div class="sc c-gold"><div class="sc-icon">🎓</div><div class="sc-val" data-n="<%= todayStats.total_siswa||0 %>">0</div><div class="sc-lbl">Total Siswa</div><div class="sc-glow"></div></div>
+  </div>
+
+  <!-- Empty state notice if no attendance yet -->
+  <% const totalAbsen = (todayStats.hadir||0)+(todayStats.terlambat||0)+(todayStats.izin||0)+(todayStats.sakit||0)+(todayStats.alpha||0); %>
+  <% if(totalAbsen === 0){ %>
+  <div style="padding:24px;background:rgba(0,200,255,0.04);border:1px dashed rgba(0,200,255,0.2);border-radius:14px;text-align:center;margin-bottom:20px">
+    <div style="font-size:32px;margin-bottom:10px">📋</div>
+    <div style="font-size:15px;font-weight:600;color:var(--sky);margin-bottom:6px">Belum ada absensi hari ini</div>
+    <div style="font-size:13px;color:var(--dim2)">Siswa akan muncul di tabel setelah melakukan scan QR atau input manual oleh wali kelas</div>
+  </div>
+  <% } %>
+
+  <div class="card">
+    <div class="card-title">📋 Daftar Siswa Kelas <%= myClass.name %> <span class="card-tag"><%= students.length %> Siswa</span></div>
+    <div class="search-row">
+      <input type="text" class="search-in" placeholder="🔍 Cari nama atau NIS..." oninput="filterTable(this.value)">
+      <span style="font-size:12px;color:var(--dim2)">Total: <%= students.length %></span>
+    </div>
+    <div class="tbl-wrap">
+      <table id="stuTable">
+        <thead><tr><th>No</th><th>Nama</th><th>NIS</th><th>Status Hari Ini</th><th>Hadir</th><th>Tlmbt</th><th>Izin</th><th>Sakit</th><th>Alpha</th><th>Poin</th><th>Aksi</th></tr></thead>
+        <tbody>
+          <% students.forEach((s,i)=>{ %>
+          <tr class="<%= s.bk_active?'bk-highlight':'_' %>" data-s="<%= s.name.toLowerCase() %> <%= s.nis %>">
+            <td style="color:var(--dim2)"><%= i+1 %></td>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="stu-av" style="background:linear-gradient(135deg,hsl(<%=(i*53)%360%>,60%,30%),hsl(<%=(i*53+60)%360%>,60%,20%))"><%= s.name.charAt(0) %></div>
+                <div>
+                  <div style="font-weight:600;font-size:13px"><%= s.name %></div>
+                  <% if(s.bk_active){ %><span class="badge b-bk">BK</span><% } %>
+                </div>
+              </div>
+            </td>
+            <td><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim)"><%= s.nis %></span></td>
+            <td>
+              <% if(s.today_status){ %>
+                <span class="badge b-<%= s.today_status %>"><%= s.today_status.toUpperCase() %></span>
+                <% if(s.late_minutes>0){ %><span style="font-size:10px;color:var(--warn);margin-left:4px">+<%= s.late_minutes %>m</span><% } %>
+                <div style="font-size:10px;color:var(--dim2);margin-top:2px"><%= s.today_scan_time %></div>
+              <% } else { %>
+                <span style="color:var(--dim2);font-size:12px">—</span>
+              <% } %>
+            </td>
+            <td style="color:var(--success);font-weight:700"><%= s.total_hadir %></td>
+            <td style="color:var(--warn);font-weight:700"><%= s.total_terlambat %></td>
+            <td style="color:#c4b5fd;font-weight:700"><%= s.total_izin %></td>
+            <td style="color:var(--sky);font-weight:700"><%= s.total_sakit %></td>
+            <td style="color:#fca5a5;font-weight:700"><%= s.total_alpha %></td>
+            <td><span style="font-weight:700;color:<%=s.total_points<80?'var(--danger)':s.total_points<90?'var(--warn)':'var(--success)'%>"><%= s.total_points %></span></td>
+            <td>
+              <div style="display:flex;gap:5px;flex-wrap:wrap">
+                <% if(!s.today_status){ %>
+                <button class="btn btn-ghost btn-xs" onclick="openAbsen('<%= s.id %>','<%= s.name %>')">Input</button>
+                <% } %>
+                <a href="/qr/<%= s.id %>" target="_blank" class="btn btn-ghost btn-xs">QR</a>
+              </div>
+            </td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+let selStuId='',selLeaveId='';
+document.querySelectorAll('.sc-val[data-n]').forEach(el=>{const t=parseInt(el.dataset.n)||0;let c=0;const s=Math.max(1,t/60);const tm=setInterval(()=>{c=Math.min(c+s,t);el.textContent=Math.round(c);if(c>=t)clearInterval(tm)},16)});
+function filterTable(q){q=q.toLowerCase();document.querySelectorAll('#stuTable tbody tr').forEach(r=>{r.style.display=(!q||r.dataset.s.includes(q))?'':'none'})}
+function openAbsen(id,name){selStuId=id;document.getElementById('modalStuInfo').textContent='Siswa: '+name;document.getElementById('absenModal').style.display='flex'}
+function closeAbsen(){document.getElementById('absenModal').style.display='none'}
+function openLeave(id,name,reason,type){selLeaveId=id;document.getElementById('leaveInfo').innerHTML=`<strong>${name}</strong><br>Alasan: ${reason}<br>Jenis: ${type}`;document.getElementById('leaveModal').style.display='flex'}
+function closeLeave(){document.getElementById('leaveModal').style.display='none'}
+async function submitAbsen(){
+  const res=await fetch('/api/manual-absence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({student_id:selStuId,status:document.getElementById('mStatus').value,notes:document.getElementById('mNotes').value})});
+  const d=await res.json();
+  if(d.success){closeAbsen();location.reload()}else alert(d.message);
+}
+async function actionLeave(action){
+  const res=await fetch('/api/leave/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({request_id:selLeaveId,action})});
+  const d=await res.json();
+  if(d.success){closeLeave();location.reload()}else alert('Error');
+}
+</script>
+</body></html>

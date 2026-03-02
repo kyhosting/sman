@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Kalender Akademik — SMA Cikancung</title>
+<link rel="stylesheet" href="/css/main.css">
+<style>
+.kal-wrap{display:grid;grid-template-columns:1fr 360px;gap:24px}
+.kal-main{background:var(--glass);border:1px solid var(--gb);border-radius:18px;padding:28px}
+.kal-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+.kal-month{font-family:'Syne',sans-serif;font-size:26px;font-weight:800}
+.kal-nav{display:flex;gap:8px}
+.kal-nb{width:36px;height:36px;background:var(--glass);border:1px solid var(--gb);border-radius:8px;color:var(--white);font-size:15px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center}
+.kal-nb:hover{background:rgba(0,200,255,.1);border-color:rgba(0,200,255,.3);color:var(--sky)}
+.dow{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px}
+.dow-n{text-align:center;font-size:10px;font-weight:700;color:var(--dim2);padding:6px;letter-spacing:.08em}
+.kal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.kd{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:9px;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;position:relative;border:1px solid transparent;flex-direction:column;gap:2px}
+.kd:hover{background:rgba(0,200,255,.08);border-color:rgba(0,200,255,.2)}
+.kd.today{background:linear-gradient(135deg,var(--sky),var(--sky2));color:#000;font-weight:800;box-shadow:0 0 18px rgba(0,200,255,.25)}
+.kd.holiday{color:#fca5a5;background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.18)}
+.kd.ujian{color:#fde68a;background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.18)}
+.kd.akademik{color:#7dd3fc;background:rgba(0,200,255,.08);border-color:rgba(0,200,255,.18)}
+.kd.sekolah{color:#c4b5fd;background:rgba(139,92,246,.08);border-color:rgba(139,92,246,.18)}
+.kd.other{opacity:.25}
+.kd.sunday:not(.today){color:#fca5a5}
+.ev-dot{width:5px;height:5px;border-radius:50%;background:var(--sky);position:absolute;bottom:3px;left:50%;transform:translateX(-50%)}
+.kal-side{background:var(--glass);border:1px solid var(--gb);border-radius:18px;padding:24px}
+.kal-side-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;margin-bottom:18px}
+.ev-item{display:flex;gap:10px;padding:11px 14px;border-radius:10px;margin-bottom:8px}
+.ev-holiday{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.15)}
+.ev-ujian{background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.15)}
+.ev-akademik{background:rgba(0,200,255,.07);border:1px solid rgba(0,200,255,.15)}
+.ev-sekolah{background:rgba(139,92,246,.07);border:1px solid rgba(139,92,246,.15)}
+.ev-dot2{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.ev-holiday .ev-dot2{background:#ef4444}.ev-ujian .ev-dot2{background:#f59e0b}.ev-akademik .ev-dot2{background:var(--sky)}.ev-sekolah .ev-dot2{background:#8b5cf6}
+.ev-name{font-size:13px;font-weight:600;color:var(--white)}
+.ev-date{font-size:11px;color:var(--dim);margin-top:2px;font-family:'JetBrains Mono',monospace}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;padding-top:16px;border-top:1px solid var(--gb)}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dim)}
+.leg-dot{width:8px;height:8px;border-radius:50%}
+@media(max-width:900px){.kal-wrap{grid-template-columns:1fr}}
+</style>
+</head><body>
+<div class="bg-fixed bg-gradient"></div><div class="bg-fixed bg-grid"></div>
+<%- include('partials/navbar') %>
+<div class="page">
+  <div class="page-hd">
+    <div><div class="page-title">📅 Kalender <span>Akademik</span></div><div class="page-sub">Tahun Ajaran 2025/2026 — Dapat dibrowse bebas</div></div>
+  </div>
+  <div class="kal-wrap">
+    <div class="kal-main">
+      <div class="kal-hd">
+        <div class="kal-month" id="kalMonth">—</div>
+        <div class="kal-nav">
+          <button class="kal-nb" onclick="cM(-1)">‹</button>
+          <button class="kal-nb" onclick="goT()" style="font-size:11px;font-weight:700;width:auto;padding:0 10px">Hari Ini</button>
+          <button class="kal-nb" onclick="cM(1)">›</button>
+        </div>
+      </div>
+      <div class="dow"><div class="dow-n">MIN</div><div class="dow-n">SEN</div><div class="dow-n">SEL</div><div class="dow-n">RAB</div><div class="dow-n">KAM</div><div class="dow-n">JUM</div><div class="dow-n">SAB</div></div>
+      <div class="kal-grid" id="kalGrid"></div>
+      <div class="legend">
+        <div class="leg-item"><div class="leg-dot" style="background:#ef4444"></div>Libur Nasional</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#f59e0b"></div>Ujian</div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--sky)"></div>Akademik</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#8b5cf6"></div>Event Sekolah</div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--sky)"></div>Hari Ini</div>
+      </div>
+    </div>
+    <div class="kal-side">
+      <div class="kal-side-title">📌 Event Bulan Ini</div>
+      <div id="evList"><div style="font-size:13px;color:var(--dim2);padding:12px 0">Tidak ada event</div></div>
+    </div>
+  </div>
+</div>
+<script>
+const EVTS=<%- events %>;
+const MN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const now=new Date();let cy=now.getFullYear(),cm=now.getMonth();
+function getEvts(y,m,d){const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;return EVTS.filter(e=>e.event_date===ds)}
+function renderKal(){
+  document.getElementById('kalMonth').textContent=`${MN[cm]} ${cy}`;
+  const grid=document.getElementById('kalGrid');grid.innerHTML='';
+  const first=new Date(cy,cm,1).getDay();const days=new Date(cy,cm+1,0).getDate();
+  const prev=new Date(cy,cm,0).getDate();
+  for(let i=first-1;i>=0;i--){const d=document.createElement('div');d.className='kd other';d.textContent=prev-i;grid.appendChild(d)}
+  for(let day=1;day<=days;day++){
+    const d=document.createElement('div');
+    const isT=day===now.getDate()&&cm===now.getMonth()&&cy===now.getFullYear();
+    const isSun=new Date(cy,cm,day).getDay()===0;
+    const evts=getEvts(cy,cm,day);
+    const et=evts[0]?.event_type||'';
+    let cls='kd';
+    if(isT)cls+=' today';
+    else if(et==='libur_nasional')cls+=' holiday';
+    else if(et==='ujian')cls+=' ujian';
+    else if(et==='akademik')cls+=' akademik';
+    else if(et==='sekolah')cls+=' sekolah';
+    else if(isSun)cls+=' sunday';
+    d.className=cls;d.innerHTML=`<span>${day}</span>${evts.length&&!isT?'<div class="ev-dot"></div>':''}`;
+    if(evts.length)d.title=evts.map(e=>e.event_name).join(', ');
+    grid.appendChild(d);
+  }
+  const total=first+days;const rem=(7-total%7)%7;
+  for(let i=1;i<=rem;i++){const d=document.createElement('div');d.className='kd other';d.textContent=i;grid.appendChild(d)}
+  const el=document.getElementById('evList');
+  const mEvts=EVTS.filter(e=>{const d=new Date(e.event_date);return d.getFullYear()===cy&&d.getMonth()===cm}).sort((a,b)=>a.event_date.localeCompare(b.event_date));
+  if(!mEvts.length){el.innerHTML='<div style="font-size:13px;color:var(--dim2);padding:12px 0">Tidak ada event bulan ini</div>';return}
+  el.innerHTML=mEvts.map(e=>{const dt=new Date(e.event_date);const ds=dt.toLocaleDateString('id-ID',{day:'numeric',month:'long'});return`<div class="ev-item ev-${e.event_type}"><div class="ev-dot2"></div><div><div class="ev-name">${e.event_name}</div><div class="ev-date">${ds}</div></div></div>`}).join('');
+}
+function cM(dir){cm+=dir;if(cm<0){cm=11;cy--}if(cm>11){cm=0;cy++}if(cy<2020)cy=2020;if(cy>2040)cy=2040;renderKal()}
+function goT(){cy=now.getFullYear();cm=now.getMonth();renderKal()}
+renderKal();
+</script>
+</body></html>

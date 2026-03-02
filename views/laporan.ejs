@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Laporan — SMA Cikancung</title>
+<link rel="stylesheet" href="/css/main.css">
+</head><body>
+<div class="bg-fixed bg-gradient"></div><div class="bg-fixed bg-grid"></div>
+<%- include('partials/navbar') %>
+<div class="page">
+  <div class="page-hd">
+    <div><div class="page-title">📊 Laporan <span>Kehadiran</span></div><div class="page-sub">Generate laporan per kelas dan periode</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-title">🔍 Filter Laporan</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;align-items:end">
+      <div class="fg" style="margin:0">
+        <label>Dari Tanggal</label>
+        <input type="date" id="rFrom" value="<%= new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0] %>">
+      </div>
+      <div class="fg" style="margin:0">
+        <label>Sampai Tanggal</label>
+        <input type="date" id="rTo" value="<%= new Date().toISOString().split('T')[0] %>">
+      </div>
+      <div class="fg" style="margin:0">
+        <label>Kelas (Kosongkan = Semua)</label>
+        <select id="rClass">
+          <option value="">Semua Kelas</option>
+          <% classes.forEach(c=>{ %><option value="<%= c.id %>"><%= c.name %></option><% }) %>
+        </select>
+      </div>
+      <button class="btn btn-sky" onclick="loadReport()" style="align-self:end;margin-bottom:1px">📊 Generate Laporan</button>
+    </div>
+  </div>
+
+  <div id="reportArea" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+      <div class="card-title" style="margin:0">📋 Hasil Laporan <span class="card-tag" id="reportLabel">—</span></div>
+      <button class="btn btn-ghost btn-sm" onclick="printReport()">🖨️ Print / Save PDF</button>
+    </div>
+    <div class="card">
+      <div id="summaryStats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:20px"></div>
+      <div class="search-row">
+        <input type="text" class="search-in" placeholder="🔍 Cari nama siswa..." oninput="filterReport(this.value)">
+        <span id="reportCount" style="font-size:12px;color:var(--dim2)"></span>
+      </div>
+      <div class="tbl-wrap">
+        <table id="reportTable">
+          <thead>
+            <tr><th>No</th><th>Nama</th><th>NIS</th><th>Kelas</th><th>Hadir</th><th>Terlambat</th><th>Izin</th><th>Sakit</th><th>Alpha</th><th>Total Hari</th><th>% Hadir</th></tr>
+          </thead>
+          <tbody id="reportBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="reportEmpty" style="text-align:center;padding:60px;color:var(--dim2)">
+    <div style="font-size:48px;margin-bottom:14px">📊</div>
+    <div style="font-size:16px;font-weight:600;color:var(--sky);margin-bottom:6px">Pilih periode dan kelas</div>
+    <div style="font-size:13px">lalu klik "Generate Laporan" untuk melihat data kehadiran</div>
+  </div>
+</div>
+
+<script>
+async function loadReport(){
+  const from=document.getElementById('rFrom').value;
+  const to=document.getElementById('rTo').value;
+  const cls=document.getElementById('rClass').value;
+  if(!from||!to){alert('Pilih rentang tanggal!');return}
+
+  const url=`/api/report?from=${from}&to=${to}${cls?'&class_id='+cls:''}`;
+  const res=await fetch(url);
+  const data=await res.json();
+
+  document.getElementById('reportEmpty').style.display='none';
+  document.getElementById('reportArea').style.display='block';
+  document.getElementById('reportLabel').textContent=`${from} s/d ${to} · ${data.length} siswa`;
+  document.getElementById('reportCount').textContent=`${data.length} siswa`;
+
+  // Summary
+  const totH=data.reduce((a,r)=>a+(r.hadir||0),0);
+  const totT=data.reduce((a,r)=>a+(r.terlambat||0),0);
+  const totI=data.reduce((a,r)=>a+(r.izin||0),0);
+  const totS=data.reduce((a,r)=>a+(r.sakit||0),0);
+  const totA=data.reduce((a,r)=>a+(r.alpha||0),0);
+  document.getElementById('summaryStats').innerHTML=`
+    <div style="background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.2);border-radius:10px;padding:14px;text-align:center">
+      <div style="font-size:24px;font-weight:800;color:var(--success)">${totH+totT}</div><div style="font-size:11px;color:var(--dim)">Total Hadir</div></div>
+    <div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:10px;padding:14px;text-align:center">
+      <div style="font-size:24px;font-weight:800;color:var(--warn)">${totT}</div><div style="font-size:11px;color:var(--dim)">Terlambat</div></div>
+    <div style="background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);border-radius:10px;padding:14px;text-align:center">
+      <div style="font-size:24px;font-weight:800;color:#c4b5fd">${totI}</div><div style="font-size:11px;color:var(--dim)">Izin</div></div>
+    <div style="background:rgba(0,200,255,.08);border:1px solid rgba(0,200,255,.2);border-radius:10px;padding:14px;text-align:center">
+      <div style="font-size:24px;font-weight:800;color:var(--sky)">${totS}</div><div style="font-size:11px;color:var(--dim)">Sakit</div></div>
+    <div style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:10px;padding:14px;text-align:center">
+      <div style="font-size:24px;font-weight:800;color:var(--danger)">${totA}</div><div style="font-size:11px;color:var(--dim)">Alpha</div></div>`;
+
+  const body=document.getElementById('reportBody');
+  body.innerHTML=data.map((r,i)=>{
+    const pct=r.total>0?Math.round((r.hadir+r.terlambat)/r.total*100):0;
+    const pctColor=pct>=90?'var(--success)':pct>=75?'var(--warn)':'var(--danger)';
+    return `<tr data-n="${r.name.toLowerCase()}">
+      <td style="color:var(--dim2)">${i+1}</td>
+      <td><strong style="font-size:13px">${r.name}</strong></td>
+      <td><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim)">${r.nis}</span></td>
+      <td style="font-size:12px;color:var(--dim2)">${r.class_name}</td>
+      <td style="color:var(--success);font-weight:700">${r.hadir}</td>
+      <td style="color:var(--warn);font-weight:700">${r.terlambat}</td>
+      <td style="color:#c4b5fd;font-weight:700">${r.izin}</td>
+      <td style="color:var(--sky);font-weight:700">${r.sakit}</td>
+      <td style="color:var(--danger);font-weight:700">${r.alpha}</td>
+      <td style="color:var(--dim)">${r.total}</td>
+      <td><span style="font-weight:800;color:${pctColor}">${pct}%</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterReport(q){
+  q=q.toLowerCase();
+  document.querySelectorAll('#reportBody tr').forEach(r=>{
+    r.style.display=(!q||r.dataset.n.includes(q))?'':'none';
+  });
+}
+
+function printReport(){window.print()}
+</script>
+</body></html>

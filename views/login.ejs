@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — SMA Negeri 1 Cikancung</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#0a0e1a;--sky:#00c8ff;--sky2:#0090d4;--gold:#f0b429;--white:#fff;--dim:#64748b;--glass:rgba(255,255,255,0.04);--gb:rgba(255,255,255,0.08)}
+body{font-family:'DM Sans',sans-serif;background:var(--ink);color:var(--white);min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.bg{position:fixed;inset:0;pointer-events:none}
+.bg-g{background:radial-gradient(ellipse 70% 50% at 30% 0%,rgba(0,200,255,0.12) 0%,transparent 60%),radial-gradient(ellipse 50% 40% at 80% 100%,rgba(0,144,212,0.07) 0%,transparent 50%)}
+.bg-grid{background-image:linear-gradient(rgba(0,200,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,200,255,0.03) 1px,transparent 1px);background-size:60px 60px}
+
+.login-wrap{position:relative;z-index:1;width:100%;max-width:420px;padding:20px;animation:up 0.7s cubic-bezier(0.16,1,0.3,1) both}
+@keyframes up{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:translateY(0)}}
+
+.card{background:rgba(15,23,42,0.95);border:1px solid var(--gb);border-radius:24px;padding:44px 40px;backdrop-filter:blur(40px);box-shadow:0 0 0 1px rgba(0,200,255,0.04),0 32px 64px rgba(0,0,0,0.5)}
+.brand{text-align:center;margin-bottom:36px}
+.brand-icon{width:68px;height:68px;background:linear-gradient(135deg,var(--sky),var(--sky2));border-radius:18px;display:inline-flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:16px;box-shadow:0 0 32px rgba(0,200,255,0.25),0 0 64px rgba(0,200,255,0.08)}
+.brand-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:800;letter-spacing:0.12em;color:var(--sky);text-transform:uppercase;margin-bottom:4px}
+.brand-school{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:var(--white);margin-bottom:4px}
+.brand-dev{font-size:11px;color:var(--dim);letter-spacing:0.05em}
+.brand-dev span{color:var(--gold);font-weight:600}
+.divider{height:1px;background:var(--gb);margin:28px 0}
+.form-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:24px}
+.form-group{margin-bottom:18px}
+.form-group label{display:block;font-size:11px;font-weight:700;letter-spacing:0.1em;color:var(--dim);text-transform:uppercase;margin-bottom:8px}
+.form-group input{width:100%;padding:13px 16px;background:rgba(255,255,255,0.04);border:1px solid var(--gb);border-radius:10px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:15px;outline:none;transition:all 0.2s}
+.form-group input:focus{border-color:var(--sky);background:rgba(0,200,255,0.05);box-shadow:0 0 0 3px rgba(0,200,255,0.1)}
+.form-group input::placeholder{color:#334155}
+.btn-submit{width:100%;padding:14px;background:linear-gradient(135deg,var(--sky),var(--sky2));border:none;border-radius:10px;color:#000;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all 0.3s;margin-top:4px}
+.btn-submit:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,200,255,0.4)}
+.error{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);border-radius:10px;padding:12px 16px;color:#fca5a5;font-size:13px;margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.accounts{margin-top:20px;padding:16px;background:rgba(255,255,255,0.02);border:1px solid var(--gb);border-radius:12px}
+.accounts h4{font-size:11px;font-weight:700;color:var(--dim);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:12px}
+.acc-item{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.03);font-size:12px;cursor:pointer;transition:all 0.2s;border-radius:4px;padding:5px 6px}
+.acc-item:last-child{border-bottom:none}
+.acc-item:hover{background:rgba(0,200,255,0.05)}
+.acc-role{color:var(--sky);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700}
+.acc-pass{color:var(--dim);font-family:'JetBrains Mono',monospace;font-size:11px}
+.back-link{display:block;text-align:center;margin-top:20px;font-size:13px;color:var(--dim);text-decoration:none;transition:color 0.2s}
+.back-link:hover{color:var(--sky)}
+</style>
+</head>
+<body>
+<div class="bg bg-g"></div>
+<div class="bg bg-grid"></div>
+<div class="login-wrap">
+  <div class="card">
+    <div class="brand">
+      <div class="brand-icon">🎓</div>
+      <div class="brand-name">Smart School System 2026</div>
+      <div class="brand-school">SMA NEGERI 1 CIKANCUNG</div>
+      <div class="brand-dev">Support By <span>KIKI FAIZAL</span></div>
+    </div>
+    <div class="divider"></div>
+    <div class="form-title">Masuk ke Sistem</div>
+    <% if(error){ %><div class="error">⚠️ <%= error %></div><% } %>
+    <form action="/login" method="POST">
+      <div class="form-group"><label>Username</label><input type="text" name="username" id="uInput" placeholder="Masukkan username" required autofocus></div>
+      <div class="form-group"><label>Password</label><input type="password" name="password" id="pInput" placeholder="Masukkan password" required></div>
+      <button type="submit" class="btn-submit">→ Masuk ke Dashboard</button>
+    </form>
+    <div class="accounts">
+      <h4>Quick Login — Klik untuk isi otomatis</h4>
+      <div class="acc-item" onclick="fill('admin','admin123')"><span class="acc-role">admin</span><span class="acc-pass">admin123</span></div>
+      <div class="acc-item" onclick="fill('kepsek','kepsek123')"><span class="acc-role">kepsek</span><span class="acc-pass">kepsek123</span></div>
+      <div class="acc-item" onclick="fill('wali10_1','wali123')"><span class="acc-role">wali10_1 ~ wali12_11</span><span class="acc-pass">wali123</span></div>
+      <div class="acc-item" onclick="fill('bk1','bk123')"><span class="acc-role">bk1</span><span class="acc-pass">bk123</span></div>
+      <div class="acc-item" onclick="fill('scanner','scanner123')"><span class="acc-role">scanner</span><span class="acc-pass">scanner123</span></div>
+      <div class="acc-item" onclick="fill('piket','piket123')"><span class="acc-role">piket</span><span class="acc-pass">piket123</span></div>
+    </div>
+    <a href="/" class="back-link">← Kembali ke Halaman Utama</a>
+  </div>
+</div>
+<script>
+function fill(u,p){document.getElementById('uInput').value=u;document.getElementById('pInput').value=p}
+</script>
+</body>
+</html>

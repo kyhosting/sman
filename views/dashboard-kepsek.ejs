@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Dashboard Kepsek — SMA Cikancung</title>
+<link rel="stylesheet" href="/css/main.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+</head><body>
+<div class="bg-fixed bg-gradient"></div><div class="bg-fixed bg-grid"></div>
+<%- include('partials/navbar') %>
+<div class="page">
+  <div class="page-hd">
+    <div><div class="page-title">👑 Dashboard <span>Kepala Sekolah</span></div><div class="page-sub"><%= today %></div></div>
+    <span class="role-badge rb-kepsek">👑 KEPALA SEKOLAH</span>
+  </div>
+
+  <div class="stats-grid">
+    <div class="sc c-green"><div class="sc-icon">✅</div><div class="sc-val" data-n="<%= todayStats.hadir||0 %>">0</div><div class="sc-lbl">Hadir</div><div class="sc-glow"></div></div>
+    <div class="sc c-warn"><div class="sc-icon">⏰</div><div class="sc-val" data-n="<%= todayStats.terlambat||0 %>">0</div><div class="sc-lbl">Terlambat</div><div class="sc-glow"></div></div>
+    <div class="sc c-purple"><div class="sc-icon">📝</div><div class="sc-val" data-n="<%= (todayStats.izin||0)+(todayStats.sakit||0) %>">0</div><div class="sc-lbl">Izin/Sakit</div><div class="sc-glow"></div></div>
+    <div class="sc c-danger"><div class="sc-icon">🚨</div><div class="sc-val" data-n="<%= todayStats.alpha||0 %>">0</div><div class="sc-lbl">Alpha</div><div class="sc-glow"></div></div>
+    <div class="sc c-sky"><div class="sc-icon">🎓</div><div class="sc-val" data-n="<%= totalStudents %>">0</div><div class="sc-lbl">Total Siswa</div><div class="sc-glow"></div></div>
+    <div class="sc c-gold"><div class="sc-icon">⚠️</div><div class="sc-val" data-n="<%= bkCount %>">0</div><div class="sc-lbl">Perlu BK</div><div class="sc-glow"></div></div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">📈 Tren Kehadiran 14 Hari <span class="card-tag">Live</span></div>
+      <div class="chart-box"><canvas id="trendChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📊 Komposisi Kehadiran</div>
+      <div class="chart-box"><canvas id="donutChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">📊 Kehadiran per Angkatan <span class="card-tag">Hari Ini</span></div>
+      <div class="chart-box"><canvas id="gradeChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🔴 Top Siswa Paling Sering Terlambat</div>
+      <% if(!topLate.length){ %><div style="text-align:center;padding:30px;color:var(--dim2)">🎉 Tidak ada keterlambatan!</div><% } %>
+      <% topLate.forEach((s,i)=>{ %>
+      <div class="rank-item">
+        <div class="rank-n <%=i===0?'rn-1':i===1?'rn-2':i===2?'rn-3':'rn-x'%>"><%= i+1 %></div>
+        <div class="rank-info"><div class="rank-name"><%= s.name %></div><div class="rank-class"><%= s.class_name %> · <%= s.nis %></div></div>
+        <div class="rank-val"><%= s.late_count %>×</div>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🏆 Ranking Disiplin Kelas <span class="card-tag">Today</span></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Rank</th><th>Kelas</th><th>Hadir</th><th>Terlambat</th><th>Izin/Sakit</th><th>Total Siswa</th><th>% Hadir</th></tr></thead>
+        <tbody>
+          <% classRanking.forEach((c,i)=>{ %>
+          <tr>
+            <td><div class="rank-n <%=i===0?'rn-1':i===1?'rn-2':i===2?'rn-3':'rn-x'%>" style="display:inline-flex"><%= i+1 %></div></td>
+            <td><strong><%= c.class_name %></strong></td>
+            <td><span style="color:var(--success);font-weight:700"><%= c.hadir %></span></td>
+            <td><span style="color:var(--warn);font-weight:700"><%= c.terlambat %></span></td>
+            <td><span style="color:var(--purple);font-weight:700"><%= (c.total_siswa-c.hadir-c.terlambat)||0 %></span></td>
+            <td><%= c.total_siswa %></td>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div style="flex:1;min-width:60px">
+                  <div class="prog"><div class="prog-fill prog-sky" style="width:0%" data-w="<%= c.pct_hadir %>%"></div></div>
+                </div>
+                <span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:var(--sky)"><%= c.pct_hadir %>%</span>
+              </div>
+            </td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const CC={sky:'rgba(0,200,255,.8)',sky2:'rgba(0,200,255,.12)',warn:'rgba(245,158,11,.8)',warn2:'rgba(245,158,11,.08)',success:'rgba(34,197,94,.8)',danger:'rgba(239,68,68,.8)',purple:'rgba(139,92,246,.8)'};
+const opts={responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#94a3b8',font:{family:'DM Sans'}}}}};
+
+document.querySelectorAll('.sc-val[data-n]').forEach(el=>{const t=parseInt(el.dataset.n)||0;let c=0;const s=Math.max(1,t/60);const tm=setInterval(()=>{c=Math.min(c+s,t);el.textContent=Math.round(c).toLocaleString();if(c>=t)clearInterval(tm)},16)});
+setTimeout(()=>{document.querySelectorAll('.prog-fill[data-w]').forEach(el=>{el.style.width=el.dataset.w})},300);
+
+const trend=<%- weeklyTrend %>;
+new Chart(document.getElementById('trendChart'),{type:'line',data:{labels:trend.map(d=>d.scan_date.slice(5)),datasets:[{label:'Hadir',data:trend.map(d=>d.total_hadir),borderColor:CC.sky,backgroundColor:CC.sky2,tension:0.4,fill:true,pointRadius:3,pointBackgroundColor:CC.sky},{label:'Terlambat',data:trend.map(d=>d.terlambat),borderColor:CC.warn,backgroundColor:CC.warn2,tension:0.4,fill:true,pointRadius:3,pointBackgroundColor:CC.warn}]},options:{...opts,scales:{x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#64748b',font:{size:11}}},y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#64748b'}}}}});
+
+new Chart(document.getElementById('donutChart'),{type:'doughnut',data:{labels:['Hadir','Terlambat','Izin','Sakit','Alpha'],datasets:[{data:[<%=todayStats.hadir||0%>,<%=todayStats.terlambat||0%>,<%=todayStats.izin||0%>,<%=todayStats.sakit||0%>,<%=todayStats.alpha||0%>],backgroundColor:[CC.success,CC.warn,CC.purple,'rgba(0,200,255,.8)',CC.danger],borderWidth:2,hoverOffset:6}]},options:{...opts,cutout:'66%',plugins:{legend:{position:'right',labels:{color:'#94a3b8',font:{family:'DM Sans',size:12},padding:14}}}}});
+
+const gs=<%- gradeStats %>;
+new Chart(document.getElementById('gradeChart'),{type:'bar',data:{labels:gs.map(g=>`Kelas ${g.grade}`),datasets:[{label:'Hadir',data:gs.map(g=>g.hadir),backgroundColor:CC.sky2,borderColor:CC.sky,borderWidth:2},{label:'Terlambat',data:gs.map(g=>g.terlambat),backgroundColor:CC.warn2,borderColor:CC.warn,borderWidth:2}]},options:{...opts,scales:{x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#64748b'}},y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#64748b'}}}}});
+</script>
+</body></html>

@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMA Negeri 1 Cikancung — Smart School System 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0a0e1a;--ink2:#111827;
+  --sky:#00c8ff;--sky2:#0090d4;--sky3:#60e0ff;
+  --gold:#f0b429;--gold2:#d97706;
+  --white:#ffffff;--dim:#94a3b8;--dim2:#64748b;
+  --glass:rgba(255,255,255,0.04);--gborder:rgba(255,255,255,0.08);
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--ink);color:var(--white);overflow-x:hidden;cursor:none}
+
+/* CUSTOM CURSOR */
+.cursor{position:fixed;width:12px;height:12px;background:var(--sky);border-radius:50%;pointer-events:none;z-index:9999;transition:transform 0.15s,opacity 0.3s;mix-blend-mode:screen}
+.cursor-ring{position:fixed;width:36px;height:36px;border:1px solid rgba(0,200,255,0.4);border-radius:50%;pointer-events:none;z-index:9998;transition:all 0.12s ease}
+
+/* BACKGROUND */
+.bg-fixed{position:fixed;inset:0;z-index:0;pointer-events:none}
+.bg-gradient{background:radial-gradient(ellipse 70% 50% at 20% -10%,rgba(0,200,255,0.12) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 90% 100%,rgba(0,144,212,0.08) 0%,transparent 50%),radial-gradient(ellipse 40% 30% at 50% 50%,rgba(240,180,41,0.03) 0%,transparent 70%)}
+.bg-grid{background-image:linear-gradient(rgba(0,200,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,200,255,0.03) 1px,transparent 1px);background-size:80px 80px}
+.particles-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:0 48px;height:72px;display:flex;align-items:center;justify-content:space-between;background:rgba(10,14,26,0.7);border-bottom:1px solid var(--gborder);backdrop-filter:blur(24px)}
+.nav-logo{display:flex;align-items:center;gap:12px}
+.nav-logo-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--sky),var(--sky2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 0 20px rgba(0,200,255,0.25)}
+.nav-logo-text{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;letter-spacing:0.05em;color:var(--white)}
+.nav-logo-sub{font-size:10px;color:var(--sky);font-weight:600;letter-spacing:0.1em}
+.nav-clock{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;color:var(--sky);letter-spacing:0.05em}
+.nav-login{padding:10px 24px;background:linear-gradient(135deg,var(--sky),var(--sky2));border-radius:8px;color:#000;font-weight:700;font-size:13px;text-decoration:none;transition:all 0.3s;border:none;cursor:pointer;font-family:'Syne',sans-serif}
+.nav-login:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,200,255,0.35)}
+
+/* HERO */
+.hero{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:100px 48px 60px;text-align:center}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 20px;background:rgba(0,200,255,0.08);border:1px solid rgba(0,200,255,0.2);border-radius:40px;font-size:12px;font-weight:600;letter-spacing:0.1em;color:var(--sky);margin-bottom:32px;animation:fadeDown 0.8s ease both}
+.hero-badge-dot{width:6px;height:6px;border-radius:50%;background:var(--sky);animation:blink 1.5s ease infinite}
+.hero-year{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--dim);letter-spacing:0.2em;margin-bottom:16px;animation:fadeDown 0.8s 0.1s ease both;opacity:0}
+.hero-title{font-family:'Syne',sans-serif;font-size:clamp(42px,7vw,88px);font-weight:800;line-height:1;margin-bottom:24px;animation:fadeDown 0.9s 0.2s ease both;opacity:0}
+.hero-title .line1{display:block;color:var(--white)}
+.hero-title .line2{display:block;background:linear-gradient(135deg,var(--sky),var(--sky3),var(--gold));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-top:8px}
+.hero-sub{font-size:18px;font-weight:300;color:var(--dim);max-width:600px;line-height:1.6;margin-bottom:48px;animation:fadeDown 0.9s 0.35s ease both;opacity:0}
+.hero-sub span{color:var(--white);font-weight:500}
+.hero-cta{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;animation:fadeDown 0.9s 0.45s ease both;opacity:0}
+.btn-cta{padding:16px 36px;border-radius:12px;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;text-decoration:none;transition:all 0.3s;letter-spacing:0.02em}
+.btn-primary{background:linear-gradient(135deg,var(--sky),var(--sky2));color:#000}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(0,200,255,0.4)}
+.btn-secondary{background:var(--glass);border:1px solid var(--gborder);color:var(--white)}
+.btn-secondary:hover{background:rgba(255,255,255,0.08);border-color:rgba(0,200,255,0.3)}
+
+.hero-scroll{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--dim2);font-size:11px;letter-spacing:0.12em;animation:fadeDown 1s 0.8s ease both;opacity:0}
+.scroll-line{width:1px;height:40px;background:linear-gradient(to bottom,var(--sky),transparent);animation:scrollDown 2s ease infinite}
+@keyframes scrollDown{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* STATS BAR */
+.stats-bar{position:relative;z-index:1;padding:0 48px;margin-bottom:0}
+.stats-inner{display:grid;grid-template-columns:repeat(4,1fr);background:rgba(15,23,42,0.9);border:1px solid var(--gborder);border-radius:20px;overflow:hidden;backdrop-filter:blur(20px)}
+.stat-item{padding:28px 32px;border-right:1px solid var(--gborder);text-align:center;transition:background 0.3s}
+.stat-item:last-child{border-right:none}
+.stat-item:hover{background:rgba(0,200,255,0.04)}
+.stat-num{font-family:'Syne',sans-serif;font-size:36px;font-weight:800;background:linear-gradient(135deg,var(--sky),var(--sky3));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+.stat-lbl{font-size:12px;color:var(--dim);margin-top:6px;font-weight:500;letter-spacing:0.05em}
+
+/* FEATURES */
+.section{position:relative;z-index:1;padding:100px 48px}
+.section-header{text-align:center;margin-bottom:64px}
+.section-tag{font-size:11px;font-weight:700;letter-spacing:0.15em;color:var(--sky);text-transform:uppercase;margin-bottom:12px}
+.section-title{font-family:'Syne',sans-serif;font-size:clamp(32px,4vw,52px);font-weight:800;line-height:1.1;color:var(--white)}
+.section-title span{background:linear-gradient(135deg,var(--sky),var(--gold));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.feat-card{padding:32px;background:var(--glass);border:1px solid var(--gborder);border-radius:20px;transition:all 0.4s;position:relative;overflow:hidden}
+.feat-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,200,255,0.04),transparent);opacity:0;transition:opacity 0.3s}
+.feat-card:hover{transform:translateY(-6px);border-color:rgba(0,200,255,0.25)}
+.feat-card:hover::before{opacity:1}
+.feat-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:20px}
+.feat-icon.blue{background:rgba(0,200,255,0.12);border:1px solid rgba(0,200,255,0.2)}
+.feat-icon.gold{background:rgba(240,180,41,0.12);border:1px solid rgba(240,180,41,0.2)}
+.feat-icon.green{background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.2)}
+.feat-icon.red{background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.2)}
+.feat-icon.purple{background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.2)}
+.feat-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;margin-bottom:10px;color:var(--white)}
+.feat-desc{font-size:13px;color:var(--dim);line-height:1.6}
+
+/* CALENDAR SECTION */
+.cal-section{position:relative;z-index:1;padding:0 48px 100px}
+.cal-wrapper{display:grid;grid-template-columns:1fr 380px;gap:32px;background:rgba(10,14,26,0.8);border:1px solid var(--gborder);border-radius:24px;overflow:hidden;backdrop-filter:blur(20px)}
+.cal-main{padding:40px}
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}
+.cal-month{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--white)}
+.cal-nav{display:flex;gap:8px}
+.cal-btn{width:36px;height:36px;background:var(--glass);border:1px solid var(--gborder);border-radius:8px;color:var(--white);font-size:16px;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center}
+.cal-btn:hover{background:rgba(0,200,255,0.12);border-color:rgba(0,200,255,0.3);color:var(--sky)}
+.cal-days-header{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px}
+.cal-day-name{text-align:center;font-size:11px;font-weight:700;color:var(--dim2);padding:6px;letter-spacing:0.08em}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:10px;font-size:13px;font-weight:500;cursor:pointer;transition:all 0.2s;position:relative;border:1px solid transparent}
+.cal-day:hover{background:rgba(0,200,255,0.1);border-color:rgba(0,200,255,0.2)}
+.cal-day.today{background:linear-gradient(135deg,var(--sky),var(--sky2));color:#000;font-weight:800;box-shadow:0 0 20px rgba(0,200,255,0.3)}
+.cal-day.holiday{color:#fca5a5;background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.2)}
+.cal-day.event{color:#fde68a;background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.2)}
+.cal-day.other-month{opacity:0.25}
+.cal-day.sunday{color:#fca5a5}
+.cal-event-dot{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--sky)}
+
+.cal-sidebar{padding:40px;border-left:1px solid var(--gborder)}
+.cal-sidebar-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin-bottom:24px;color:var(--white)}
+.event-list{display:flex;flex-direction:column;gap:10px}
+.event-item{padding:12px 16px;border-radius:12px;display:flex;align-items:flex-start;gap:12px}
+.event-item.libur_nasional{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.15)}
+.event-item.ujian{background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.15)}
+.event-item.akademik{background:rgba(0,200,255,0.08);border:1px solid rgba(0,200,255,0.15)}
+.event-item.sekolah{background:rgba(139,92,246,0.08);border:1px solid rgba(139,92,246,0.15)}
+.event-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.event-item.libur_nasional .event-dot{background:#ef4444}
+.event-item.ujian .event-dot{background:#f59e0b}
+.event-item.akademik .event-dot{background:var(--sky)}
+.event-item.sekolah .event-dot{background:#8b5cf6}
+.event-name{font-size:13px;font-weight:600;color:var(--white)}
+.event-date{font-size:11px;color:var(--dim);margin-top:2px;font-family:'JetBrains Mono',monospace}
+
+/* TEAM / DEVELOPER */
+.dev-section{position:relative;z-index:1;padding:0 48px 100px}
+.dev-card{background:rgba(15,23,42,0.8);border:1px solid var(--gborder);border-radius:24px;padding:60px;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;backdrop-filter:blur(20px)}
+.dev-badge{display:inline-block;padding:6px 16px;background:rgba(240,180,41,0.1);border:1px solid rgba(240,180,41,0.25);border-radius:20px;font-size:11px;font-weight:700;color:var(--gold);letter-spacing:0.1em;margin-bottom:20px}
+.dev-name{font-family:'Syne',sans-serif;font-size:42px;font-weight:800;color:var(--white);line-height:1;margin-bottom:12px}
+.dev-name span{background:linear-gradient(135deg,var(--sky),var(--gold));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.dev-role{font-size:16px;color:var(--dim);margin-bottom:28px}
+.dev-info{display:flex;flex-direction:column;gap:12px}
+.dev-info-item{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--dim)}
+.dev-info-icon{width:32px;height:32px;background:var(--glass);border:1px solid var(--gborder);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.dev-visual{position:relative}
+.dev-card-visual{background:linear-gradient(135deg,rgba(0,200,255,0.1),rgba(240,180,41,0.05));border:1px solid var(--gborder);border-radius:20px;padding:40px;text-align:center}
+.dev-avatar{width:100px;height:100px;background:linear-gradient(135deg,var(--sky),var(--sky2));border-radius:24px;margin:0 auto 20px;display:flex;align-items:center;justify-content:center;font-size:48px;box-shadow:0 0 40px rgba(0,200,255,0.2)}
+.dev-title-big{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--sky)}
+.dev-subtitle{font-size:13px;color:var(--dim);margin-top:8px}
+.dev-year{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gold);margin-top:16px;padding:8px 16px;background:rgba(240,180,41,0.08);border:1px solid rgba(240,180,41,0.15);border-radius:8px;display:inline-block}
+.tech-stack{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px;justify-content:center}
+.tech-pill{padding:5px 12px;background:var(--glass);border:1px solid var(--gborder);border-radius:20px;font-size:11px;font-weight:700;color:var(--dim);letter-spacing:0.05em}
+
+/* FOOTER */
+footer{position:relative;z-index:1;padding:40px 48px;border-top:1px solid var(--gborder);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+.footer-left{font-size:13px;color:var(--dim)}
+.footer-left strong{color:var(--sky)}
+.footer-right{display:flex;gap:16px}
+.footer-link{font-size:12px;color:var(--dim2);text-decoration:none;transition:color 0.2s}
+.footer-link:hover{color:var(--sky)}
+
+/* DIGITAL CLOCK HERO */
+.hero-clock{font-family:'JetBrains Mono',monospace;font-size:clamp(48px,8vw,100px);font-weight:700;background:linear-gradient(135deg,var(--sky) 0%,var(--sky3) 50%,var(--gold) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-0.02em;margin-bottom:8px;animation:fadeDown 0.8s 0.05s ease both;opacity:0;line-height:1}
+.hero-date-display{font-size:14px;color:var(--dim);letter-spacing:0.05em;margin-bottom:40px;animation:fadeDown 0.8s 0.15s ease both;opacity:0;font-family:'JetBrains Mono',monospace}
+.wib-badge{display:inline-block;padding:4px 10px;background:rgba(0,200,255,0.1);border:1px solid rgba(0,200,255,0.2);border-radius:6px;font-size:11px;color:var(--sky);font-weight:700;margin-left:8px}
+
+@keyframes fadeDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+
+@media(max-width:1024px){.features-grid{grid-template-columns:repeat(2,1fr)}.cal-wrapper{grid-template-columns:1fr}.cal-sidebar{border-left:none;border-top:1px solid var(--gborder)}.dev-card{grid-template-columns:1fr}.dev-visual{display:none}.stats-inner{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){nav{padding:0 20px}.hero,.section,.cal-section,.dev-section{padding-left:20px;padding-right:20px}.stats-bar{padding:0 20px}.features-grid{grid-template-columns:1fr}footer{padding:24px 20px}}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<div class="bg-fixed bg-gradient"></div>
+<div class="bg-fixed bg-grid"></div>
+<canvas class="particles-canvas" id="particles"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="nav-logo-icon">🎓</div>
+    <div>
+      <div class="nav-logo-text">SMA NEGERI 1 CIKANCUNG</div>
+      <div class="nav-logo-sub">SMART SCHOOL SYSTEM 2026</div>
+    </div>
+  </div>
+  <div class="nav-clock" id="navClock">--:--:--</div>
+  <a href="/login" class="nav-login">Masuk ke Sistem →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge"><div class="hero-badge-dot"></div>SISTEM ABSENSI DIGITAL TERBAIK 2026</div>
+  <div class="hero-clock" id="heroClock">00:00:00</div>
+  <div class="hero-date-display" id="heroDate">Memuat tanggal... <span class="wib-badge">WIB</span></div>
+  <div class="hero-year">EST. 1985 · TERAKREDITASI A · BANDUNG, JAWA BARAT</div>
+  <h1 class="hero-title">
+    <span class="line1">SMA NEGERI 1</span>
+    <span class="line2">CIKANCUNG</span>
+  </h1>
+  <p class="hero-sub">Sistem Manajemen Absensi & Disiplin Digital Modern.<br>Dirancang untuk <span>generasi sekolah terbaik</span> Indonesia.</p>
+  <div class="hero-cta">
+    <a href="/login" class="btn-cta btn-primary">🚀 Masuk ke Dashboard</a>
+    <a href="#fitur" class="btn-cta btn-secondary">Pelajari Fitur ↓</a>
+  </div>
+  <div class="hero-scroll"><div class="scroll-line"></div>SCROLL</div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div class="stat-item"><div class="stat-num">990</div><div class="stat-lbl">Total Siswa Aktif</div></div>
+    <div class="stat-item"><div class="stat-num">33</div><div class="stat-lbl">Kelas Tersedia</div></div>
+    <div class="stat-item"><div class="stat-num">99%</div><div class="stat-lbl">Uptime Sistem</div></div>
+    <div class="stat-item"><div class="stat-num">2026</div><div class="stat-lbl">Tahun Implementasi</div></div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="section" id="fitur">
+  <div class="section-header">
+    <div class="section-tag">FITUR UNGGULAN</div>
+    <h2 class="section-title">Sistem Terlengkap untuk <span>Sekolah Modern</span></h2>
+  </div>
+  <div class="features-grid">
+    <div class="feat-card"><div class="feat-icon blue">📷</div><div class="feat-title">Scanner QR Cerdas</div><div class="feat-desc">Scan QR siswa via kamera HP/komputer. Deteksi keterlambatan otomatis, anti duplikat, notifikasi real-time langsung setelah scan.</div></div>
+    <div class="feat-card"><div class="feat-icon gold">👑</div><div class="feat-title">Dashboard Kepala Sekolah</div><div class="feat-desc">Grafik tren kehadiran seluruh sekolah, ranking disiplin per kelas, dan laporan komprehensif untuk keperluan akreditasi.</div></div>
+    <div class="feat-card"><div class="feat-icon green">👨‍🏫</div><div class="feat-title">Dashboard Wali Kelas</div><div class="feat-desc">Monitoring kelas secara mendalam, input absensi manual, approval surat izin digital dari orang tua, generate QR card siswa.</div></div>
+    <div class="feat-card"><div class="feat-icon red">🧑‍💼</div><div class="feat-title">Monitoring BK Otomatis</div><div class="feat-desc">Siswa terlambat ≥3 kali otomatis masuk dashboard BK dengan highlight merah. Input tindakan pembinaan dan riwayat lengkap.</div></div>
+    <div class="feat-card"><div class="feat-icon purple">🤖</div><div class="feat-title">Deteksi Risiko AI</div><div class="feat-desc">Sistem cerdas mendeteksi pola absensi mencurigakan — siswa selalu tidak hadir di hari tertentu akan otomatis diflagging.</div></div>
+    <div class="feat-card"><div class="feat-icon blue">📊</div><div class="feat-title">Laporan & Analitik</div><div class="feat-desc">Export rekap kehadiran per kelas, per siswa, per periode. Grafik interaktif. Siap cetak untuk rapat dewan guru dan dinas.</div></div>
+    <div class="feat-card"><div class="feat-icon gold">📅</div><div class="feat-title">Kalender Akademik</div><div class="feat-desc">Kalender sekolah terintegrasi dengan hari libur nasional, jadwal ujian, dan event akademik sepanjang tahun ajaran.</div></div>
+    <div class="feat-card"><div class="feat-icon green">📝</div><div class="feat-title">Izin Digital</div><div class="feat-desc">Orang tua kirim surat izin secara digital, wali kelas review dan setujui dari dashboard. Otomatis tercatat di absensi.</div></div>
+    <div class="feat-card"><div class="feat-icon red">🔒</div><div class="feat-title">Keamanan & Audit Log</div><div class="feat-desc">Setiap perubahan data tercatat lengkap: siapa, kapan, apa yang diubah. Sistem backup otomatis dan proteksi berlapis.</div></div>
+  </div>
+</section>
+
+<!-- CALENDAR -->
+<section class="cal-section">
+  <div class="section-header">
+    <div class="section-tag">KALENDER AKADEMIK</div>
+    <h2 class="section-title">Jadwal & <span>Event Sekolah</span></h2>
+  </div>
+  <div class="cal-wrapper">
+    <div class="cal-main">
+      <div class="cal-header">
+        <div class="cal-month" id="calMonth">Maret 2026</div>
+        <div class="cal-nav">
+          <button class="cal-btn" onclick="changeMonth(-1)">‹</button>
+          <button class="cal-btn" onclick="goToday()">Today</button>
+          <button class="cal-btn" onclick="changeMonth(1)">›</button>
+        </div>
+      </div>
+      <div class="cal-days-header">
+        <div class="cal-day-name">MIN</div><div class="cal-day-name">SEN</div><div class="cal-day-name">SEL</div>
+        <div class="cal-day-name">RAB</div><div class="cal-day-name">KAM</div><div class="cal-day-name">JUM</div>
+        <div class="cal-day-name">SAB</div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+    <div class="cal-sidebar">
+      <div class="cal-sidebar-title">📌 Event Mendatang</div>
+      <div class="event-list" id="eventList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- DEVELOPER -->
+<section class="dev-section" id="tentang">
+  <div class="section-header">
+    <div class="section-tag">PENGEMBANG SISTEM</div>
+    <h2 class="section-title">Dibuat dengan <span>Dedikasi</span></h2>
+  </div>
+  <div class="dev-card">
+    <div class="dev-info-col">
+      <div class="dev-badge">⭐ LEAD DEVELOPER</div>
+      <div class="dev-name">KIKI <span>FAIZAL</span></div>
+      <div class="dev-role">Full Stack Developer & System Architect</div>
+      <div class="dev-info">
+        <div class="dev-info-item"><div class="dev-info-icon">🏫</div>SMA Negeri 1 Cikancung, Bandung</div>
+        <div class="dev-info-item"><div class="dev-info-icon">📅</div>Dikembangkan Tahun 2026</div>
+        <div class="dev-info-item"><div class="dev-info-icon">💻</div>Node.js · Express · SQLite · EJS</div>
+        <div class="dev-info-item"><div class="dev-info-icon">🎯</div>Sistem Absensi Digital Premium</div>
+        <div class="dev-info-item"><div class="dev-info-icon">📞</div>Tersedia untuk konsultasi & implementasi</div>
+      </div>
+    </div>
+    <div class="dev-visual">
+      <div class="dev-card-visual">
+        <div class="dev-avatar">👨‍💻</div>
+        <div class="dev-title-big">KIKI FAIZAL</div>
+        <div class="dev-subtitle">Smart School System Builder</div>
+        <div class="dev-year">© 2026 — All Rights Reserved</div>
+        <div class="tech-stack">
+          <div class="tech-pill">Node.js</div>
+          <div class="tech-pill">Express</div>
+          <div class="tech-pill">SQLite</div>
+          <div class="tech-pill">QR Code</div>
+          <div class="tech-pill">EJS</div>
+          <div class="tech-pill">Chart.js</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-left">© 2026 <strong>SMA Negeri 1 Cikancung</strong> · Smart School System · Support by <strong>Kiki Faizal</strong></div>
+  <div class="footer-right">
+    <a href="/" class="footer-link">Beranda</a>
+    <a href="#fitur" class="footer-link">Fitur</a>
+    <a href="#tentang" class="footer-link">Pengembang</a>
+    <a href="/login" class="footer-link">Login</a>
+  </div>
+</footer>
+
+<script>
+// ─── CURSOR ───
+const cur = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=window.innerWidth/2, my=window.innerHeight/2, rx=mx, ry=my;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=(mx-6)+'px';cur.style.top=(my-6)+'px'});
+function animRing(){rx+=(mx-rx)*0.15;ry+=(my-ry)*0.15;ring.style.left=(rx-18)+'px';ring.style.top=(ry-18)+'px';requestAnimationFrame(animRing)}
+animRing();
+document.querySelectorAll('a,button').forEach(el=>{el.addEventListener('mouseenter',()=>{cur.style.transform='scale(2)';ring.style.transform='scale(1.5)';ring.style.borderColor='rgba(0,200,255,0.6)'});el.addEventListener('mouseleave',()=>{cur.style.transform='scale(1)';ring.style.transform='scale(1)';ring.style.borderColor='rgba(0,200,255,0.4)'})});
+
+// ─── LIVE CLOCK ───
+function updateClock(){
+  const now=new Date();
+  const opts={timeZone:'Asia/Jakarta',hour12:false};
+  const h=now.toLocaleString('id-ID',{...opts,hour:'2-digit'}).padStart(2,'0');
+  const m=now.toLocaleString('id-ID',{...opts,minute:'2-digit'}).padStart(2,'0');
+  const s=now.toLocaleString('id-ID',{...opts,second:'2-digit'}).padStart(2,'0');
+  const time=`${h}:${m}:${s}`;
+  const dateStr=now.toLocaleDateString('id-ID',{...opts,weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('heroClock').textContent=time;
+  document.getElementById('navClock').textContent=time;
+  document.getElementById('heroDate').innerHTML=dateStr+' <span class="wib-badge">WIB</span>';
+}
+updateClock();setInterval(updateClock,1000);
+
+// ─── PARTICLES ───
+const canvas=document.getElementById('particles');
+const ctx=canvas.getContext('2d');
+canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+window.addEventListener('resize',()=>{canvas.width=window.innerWidth;canvas.height=window.innerHeight});
+const pts=Array.from({length:50},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height,vx:(Math.random()-0.5)*0.3,vy:(Math.random()-0.5)*0.3,r:Math.random()*2+0.5,a:Math.random()*0.5+0.1}));
+function drawPts(){ctx.clearRect(0,0,canvas.width,canvas.height);pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>canvas.width)p.vx*=-1;if(p.y<0||p.y>canvas.height)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(0,200,255,${p.a})`;ctx.fill()});requestAnimationFrame(drawPts)}
+drawPts();
+
+// ─── CALENDAR ───
+const HOLIDAYS=[
+  {date:'2026-01-01',name:"Tahun Baru 2026",type:'libur_nasional'},
+  {date:'2026-01-27',name:"Isra Mi'raj",type:'libur_nasional'},
+  {date:'2026-02-17',name:"Tahun Baru Imlek",type:'libur_nasional'},
+  {date:'2026-03-22',name:"Hari Raya Nyepi",type:'libur_nasional'},
+  {date:'2026-04-02',name:"Wafat Yesus Kristus",type:'libur_nasional'},
+  {date:'2026-05-01',name:"Hari Buruh",type:'libur_nasional'},
+  {date:'2026-06-01',name:"Hari Lahir Pancasila",type:'libur_nasional'},
+  {date:'2026-06-19',name:"Idul Adha 1447 H",type:'libur_nasional'},
+  {date:'2026-07-09',name:"Tahun Baru Islam",type:'libur_nasional'},
+  {date:'2026-08-17',name:"HUT Kemerdekaan RI",type:'libur_nasional'},
+  {date:'2026-09-17',name:"Maulid Nabi SAW",type:'libur_nasional'},
+  {date:'2026-12-25',name:"Hari Raya Natal",type:'libur_nasional'},
+  {date:'2026-03-16',name:"Ujian Akhir Semester",type:'ujian'},
+  {date:'2026-06-15',name:"Penerimaan Rapor",type:'akademik'},
+  {date:'2026-07-13',name:"Masa Orientasi Siswa",type:'akademik'},
+  {date:'2026-10-05',name:"HUT Sekolah",type:'sekolah'},
+  {date:'2026-12-14',name:"Ujian Semester Ganjil",type:'ujian'},
+];
+
+const MONTH_ID=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const today=new Date();
+let curYear=today.getFullYear(),curMonth=today.getMonth();
+
+function getEventForDate(y,m,d){
+  const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  return HOLIDAYS.filter(h=>h.date===ds);
+}
+
+function renderCal(){
+  const grid=document.getElementById('calGrid');
+  const title=document.getElementById('calMonth');
+  title.textContent=`${MONTH_ID[curMonth]} ${curYear}`;
+  grid.innerHTML='';
+  const first=new Date(curYear,curMonth,1).getDay();
+  const days=new Date(curYear,curMonth+1,0).getDate();
+  // prev month fill
+  const prevDays=new Date(curYear,curMonth,0).getDate();
+  for(let i=first-1;i>=0;i--){
+    const d=document.createElement('div');
+    d.className='cal-day other-month';
+    d.textContent=prevDays-i;
+    grid.appendChild(d);
+  }
+  for(let day=1;day<=days;day++){
+    const d=document.createElement('div');
+    const isToday=day===today.getDate()&&curMonth===today.getMonth()&&curYear===today.getFullYear();
+    const isSun=new Date(curYear,curMonth,day).getDay()===0;
+    const evts=getEventForDate(curYear,curMonth,day);
+    let cls='cal-day';
+    if(isToday)cls+=' today';
+    else if(evts.some(e=>e.type==='libur_nasional'))cls+=' holiday';
+    else if(evts.some(e=>e.type==='ujian'))cls+=' event';
+    else if(isSun)cls+=' sunday';
+    d.className=cls;
+    d.innerHTML=`${day}${evts.length&&!isToday?'<div class="cal-event-dot"></div>':''}`;
+    d.title=evts.map(e=>e.name).join(', ');
+    grid.appendChild(d);
+  }
+  // next fill
+  const total=first+days;const rem=(7-total%7)%7;
+  for(let i=1;i<=rem;i++){const d=document.createElement('div');d.className='cal-day other-month';d.textContent=i;grid.appendChild(d)}
+  renderEvents();
+}
+
+function renderEvents(){
+  const list=document.getElementById('eventList');
+  const now=new Date(curYear,curMonth,1);
+  const upcoming=HOLIDAYS.filter(h=>{
+    const d=new Date(h.date);
+    return d.getFullYear()===curYear&&d.getMonth()===curMonth;
+  }).sort((a,b)=>a.date.localeCompare(b.date));
+  if(!upcoming.length){list.innerHTML='<div style="font-size:13px;color:var(--dim2);padding:12px 0">Tidak ada event bulan ini</div>';return}
+  list.innerHTML=upcoming.map(e=>{
+    const d=new Date(e.date);
+    const ds=d.toLocaleDateString('id-ID',{day:'numeric',month:'long'});
+    return`<div class="event-item ${e.type}"><div class="event-dot"></div><div><div class="event-name">${e.name}</div><div class="event-date">${ds}</div></div></div>`;
+  }).join('');
+}
+
+function changeMonth(dir){
+  curMonth+=dir;
+  if(curMonth<0){curMonth=11;curYear--}
+  if(curMonth>11){curMonth=0;curYear++}
+  // limit
+  if(curYear<2020)curYear=2020;
+  if(curYear>2040)curYear=2040;
+  renderCal();
+}
+function goToday(){curYear=today.getFullYear();curMonth=today.getMonth();renderCal()}
+renderCal();
+
+// ─── SCROLL ANIMATIONS ───
+const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.style.opacity='1';e.target.style.transform='translateY(0)'}})},{threshold:0.1});
+document.querySelectorAll('.feat-card,.dev-card,.cal-wrapper').forEach(el=>{el.style.opacity='0';el.style.transform='translateY(30px)';el.style.transition='opacity 0.6s ease, transform 0.6s ease';observer.observe(el)});
+</script>
+</body>
+</html>

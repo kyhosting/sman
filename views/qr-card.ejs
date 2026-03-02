@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>QR Card — <%= student.name %></title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Syne',sans-serif;background:#f1f5f9;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:16px}
+.qr-card{background:#fff;border-radius:20px;width:320px;overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,0.12);border:2px solid #e2e8f0}
+.qr-header{background:linear-gradient(135deg,#0a0e1a,#1e3a5f);padding:24px 20px 20px;text-align:center}
+.qr-logo{font-size:28px;margin-bottom:8px}
+.qr-school{font-size:12px;font-weight:800;letter-spacing:.1em;color:#00c8ff;margin-bottom:2px}
+.qr-tagline{font-size:9px;color:rgba(255,255,255,.5);letter-spacing:.08em}
+.qr-body{padding:24px;text-align:center}
+.qr-img{width:190px;height:190px;margin:0 auto 18px;border:3px solid #f1f5f9;border-radius:12px;overflow:hidden}
+.qr-img img{width:100%;height:100%}
+.qr-name{font-size:17px;font-weight:800;color:#0f172a;margin-bottom:4px}
+.qr-class{font-size:13px;font-weight:700;color:#0090d4;margin-bottom:3px}
+.qr-nis{font-family:'JetBrains Mono',monospace;font-size:11px;color:#94a3b8;margin-bottom:18px}
+.qr-footer{font-size:9px;color:#94a3b8;padding-top:14px;border-top:1px solid #f1f5f9}
+.qr-footer strong{color:#f0b429}
+.btn-print{padding:12px 28px;background:linear-gradient(135deg,#00c8ff,#0090d4);color:#000;border:none;border-radius:10px;font-family:'Syne',sans-serif;font-size:14px;font-weight:800;cursor:pointer;margin-top:4px}
+.btn-back{padding:10px 20px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:#64748b;cursor:pointer;text-decoration:none;display:inline-block}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+@media print{body{background:#fff;padding:0}.actions{display:none}.qr-card{box-shadow:none;border:1px solid #e2e8f0}}
+</style>
+</head><body>
+<div class="qr-card">
+  <div class="qr-header">
+    <div class="qr-logo">🎓</div>
+    <div class="qr-school">SMA NEGERI 1 CIKANCUNG</div>
+    <div class="qr-tagline">KARTU ABSENSI DIGITAL · SMART SYSTEM 2026</div>
+  </div>
+  <div class="qr-body">
+    <div class="qr-img"><img src="<%= qrImage %>" alt="QR"></div>
+    <div class="qr-name"><%= student.name %></div>
+    <div class="qr-class"><%= student.class_name %></div>
+    <div class="qr-nis">NIS: <%= student.nis %></div>
+    <div class="qr-footer">Support By <strong>KIKI FAIZAL</strong><br>Scan QR ini setiap hari untuk absensi · © 2026</div>
+  </div>
+</div>
+<div class="actions">
+  <button class="btn-print" onclick="window.print()">🖨️ Print Kartu</button>
+  <a href="javascript:history.back()" class="btn-back">← Kembali</a>
+</div>
+</body></html>

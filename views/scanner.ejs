@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Scanner QR — SMA Cikancung</title>
+<link rel="stylesheet" href="/css/main.css">
+<style>
+.scan-layout{display:grid;grid-template-columns:1fr 400px;min-height:calc(100vh - 64px)}
+.scan-left{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;border-right:1px solid var(--gb)}
+.cam-frame{width:300px;height:300px;border-radius:20px;background:#000;overflow:hidden;position:relative;border:2px solid var(--gb);margin-bottom:24px}
+.cam-frame video{width:100%;height:100%;object-fit:cover}
+.scan-ui{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.scan-box{width:180px;height:180px;position:relative}
+.scan-box::before,.scan-box::after,.scan-box span::before,.scan-box span::after{content:'';position:absolute;width:24px;height:24px;border-color:var(--sky);border-style:solid}
+.scan-box::before{top:0;left:0;border-width:3px 0 0 3px;border-radius:5px 0 0 0}
+.scan-box::after{top:0;right:0;border-width:3px 3px 0 0;border-radius:0 5px 0 0}
+.scan-box span::before{bottom:0;left:0;border-width:0 0 3px 3px;border-radius:0 0 0 5px}
+.scan-box span::after{bottom:0;right:0;border-width:0 3px 3px 0;border-radius:0 0 5px 0}
+.scan-line{position:absolute;top:0;left:8px;right:8px;height:2px;background:linear-gradient(90deg,transparent,var(--sky),transparent);box-shadow:0 0 8px var(--sky);animation:scanMove 2s linear infinite}
+@keyframes scanMove{0%{top:8px}50%{top:calc(100% - 8px)}100%{top:8px}}
+.cam-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(2,6,23,.95);gap:10px}
+.cam-ph-icon{font-size:48px;animation:pulse 2s ease infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.cam-ph-txt{font-size:13px;color:var(--dim2);text-align:center;line-height:1.5}
+.scan-btns{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;justify-content:center}
+.manual-wrap{width:100%;max-width:300px}
+.manual-lbl{font-size:11px;font-weight:700;color:var(--dim2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.manual-row{display:flex;gap:8px}
+.manual-in{flex:1;padding:11px 14px;background:var(--glass);border:1px solid var(--gb);border-radius:9px;color:var(--white);font-size:13px;outline:none;font-family:'JetBrains Mono',monospace}
+.manual-in:focus{border-color:var(--sky)}
+
+.scan-right{padding:28px;overflow-y:auto;display:flex;flex-direction:column}
+.scan-right-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin-bottom:20px}
+.mini-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px}
+.ms-item{background:var(--glass);border:1px solid var(--gb);border-radius:12px;padding:14px;text-align:center}
+.ms-val{font-family:'Syne',sans-serif;font-size:24px;font-weight:800}
+.ms-lbl{font-size:10px;color:var(--dim2);margin-top:2px}
+.res-card{border-radius:16px;padding:24px;margin-bottom:16px;border:2px solid;animation:cardIn .5s cubic-bezier(0.16,1,.3,1)}
+@keyframes cardIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:translateX(0)}}
+.rc-success{background:rgba(34,197,94,.06);border-color:rgba(34,197,94,.25)}
+.rc-late{background:rgba(245,158,11,.06);border-color:rgba(245,158,11,.25)}
+.rc-error{background:rgba(239,68,68,.06);border-color:rgba(239,68,68,.25)}
+.rc-dup{background:rgba(139,92,246,.06);border-color:rgba(139,92,246,.25)}
+.rc-icon{font-size:44px;text-align:center;margin-bottom:12px}
+.rc-status{font-family:'Syne',sans-serif;font-size:20px;font-weight:900;text-align:center;margin-bottom:4px}
+.rc-success .rc-status{color:var(--success)}.rc-late .rc-status{color:var(--warn)}.rc-error .rc-status{color:var(--danger)}.rc-dup .rc-status{color:var(--purple)}
+.rc-name{font-size:16px;font-weight:700;text-align:center;margin-bottom:4px}
+.rc-meta{font-size:12px;color:var(--dim);text-align:center;margin-bottom:14px}
+.rc-div{height:1px;background:rgba(255,255,255,.06);margin:12px 0}
+.rc-row{display:flex;justify-content:space-between;font-size:12px;padding:5px 0}
+.rc-row-lbl{color:var(--dim)}
+.rc-row-val{font-weight:600}
+.bk-warn{background:rgba(239,68,68,.1);border:2px solid rgba(239,68,68,.35);border-radius:12px;padding:16px;margin-bottom:16px}
+.bk-warn-title{font-size:13px;font-weight:800;color:#fca5a5;margin-bottom:6px}
+.bk-warn-txt{font-size:11px;color:#fca5a5;opacity:.85;line-height:1.5}
+.hist-title{font-size:11px;font-weight:700;color:var(--dim2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
+.hist-item{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--glass);border:1px solid var(--gb);border-radius:8px;margin-bottom:5px;font-size:12px;animation:scUp .3s ease}
+.hist-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.sess-status{display:flex;align-items:center;gap:7px;padding:9px 14px;border-radius:20px;font-size:12px;font-weight:600;margin-bottom:16px}
+.ss-active{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.2);color:#86efac}
+.ss-none{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);color:#fca5a5}
+@media(max-width:900px){.scan-layout{grid-template-columns:1fr}.scan-left{border-right:none;border-bottom:1px solid var(--gb)}}
+</style>
+</head><body>
+<div class="bg-fixed bg-gradient"></div><div class="bg-fixed bg-grid"></div>
+<%- include('partials/navbar') %>
+<div class="scan-layout">
+  <div class="scan-left">
+    <div class="cam-frame" id="camFrame">
+      <video id="video" autoplay playsinline muted></video>
+      <div class="scan-ui"><div class="scan-box"><span></span><div class="scan-line"></div></div></div>
+      <div class="cam-ph" id="camPh"><div class="cam-ph-icon">📷</div><div class="cam-ph-txt">Klik "Mulai Kamera"<br>untuk scan QR siswa</div></div>
+    </div>
+    <div class="scan-btns">
+      <button class="btn btn-sky" onclick="startCam()">📷 Mulai Kamera</button>
+      <button class="btn btn-ghost" onclick="stopCam()">⏹ Stop</button>
+    </div>
+    <div class="manual-wrap">
+      <div class="manual-lbl">⌨️ Input Manual Token</div>
+      <div class="manual-row">
+        <input type="text" id="manIn" class="manual-in" placeholder="Token QR...">
+        <button class="btn btn-sky" onclick="manScan()">Scan</button>
+      </div>
+    </div>
+  </div>
+  <div class="scan-right">
+    <div class="scan-right-title">📊 Hasil & Statistik</div>
+    <div class="sess-status ss-none" id="sessStatus"><div class="pulse-dot inactive"></div>Mengecek sesi...</div>
+    <div class="mini-stats">
+      <div class="ms-item"><div class="ms-val" id="msH" style="color:var(--success)">0</div><div class="ms-lbl">Hadir</div></div>
+      <div class="ms-item"><div class="ms-val" id="msT" style="color:var(--warn)">0</div><div class="ms-lbl">Terlambat</div></div>
+      <div class="ms-item"><div class="ms-val" id="msI" style="color:var(--purple)">0</div><div class="ms-lbl">Izin</div></div>
+      <div class="ms-item"><div class="ms-val" id="msS" style="color:var(--sky)">0</div><div class="ms-lbl">Sakit</div></div>
+    </div>
+    <div id="bkWarnBox"></div>
+    <div id="resBox"></div>
+    <div class="hist-title">Riwayat Scan</div>
+    <div id="histBox"></div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+let stream=null,scanning=false,lastTok='',lastTime=0;
+
+async function startCam(){
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:1280,height:720}});const v=document.getElementById('video');v.srcObject=stream;document.getElementById('camPh').style.display='none';scanning=true;requestAnimationFrame(scan)}catch(e){alert('Kamera error: '+e.message)}
+}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}document.getElementById('video').srcObject=null;document.getElementById('camPh').style.display='flex';scanning=false}
+function scan(){
+  if(!scanning||!stream)return;
+  const v=document.getElementById('video');if(v.readyState!==v.HAVE_ENOUGH_DATA){requestAnimationFrame(scan);return}
+  const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  const code=jsQR(c.getContext('2d').getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:'dontInvert'});
+  if(code&&code.data){const now=Date.now();if(code.data!==lastTok||now-lastTime>3000){lastTok=code.data;lastTime=now;processQR(code.data)}}
+  requestAnimationFrame(scan);
+}
+async function processQR(data){let t;try{t=JSON.parse(data).token}catch{t=data}await doScan(t)}
+async function manScan(){const t=document.getElementById('manIn').value.trim();if(!t)return;await doScan(t);document.getElementById('manIn').value=''}
+async function doScan(token){
+  try{
+    const res=await fetch('/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({qr_token:token})});
+    const d=await res.json();showResult(d);updateStats();
+  }catch(e){showResult({success:false,type:'error',message:'Gagal menghubungi server'})}
+}
+function showResult(d){
+  const box=document.getElementById('resBox');const bkBox=document.getElementById('bkWarnBox');
+  let cls='rc-error',icon='❌',status='DITOLAK';
+  if(d.success){if(d.type==='terlambat'){cls='rc-late';icon='⏰';status='TERLAMBAT'}else{cls='rc-success';icon='✅';status='HADIR'}}
+  else if(d.type==='duplicate'){cls='rc-dup';icon='🔄';status='SUDAH SCAN'}
+  let html=`<div class="res-card ${cls}"><div class="rc-icon">${icon}</div><div class="rc-status">${status}</div>`;
+  if(d.student){
+    html+=`<div class="rc-name">${d.student.name}</div><div class="rc-meta">${d.student.nis} · ${d.student.class}</div><div class="rc-div">`;
+    if(d.attendance){
+      html+=`<div class="rc-row"><span class="rc-row-lbl">Jam Scan</span><span class="rc-row-val">${d.attendance.scanTime} WIB</span></div>`;
+      if(d.attendance.lateMinutes>0)html+=`<div class="rc-row"><span class="rc-row-lbl">Keterlambatan</span><span class="rc-row-val" style="color:var(--warn)">${d.attendance.lateMinutes} menit</span></div>`;
+      html+=`<div class="rc-row"><span class="rc-row-lbl">Total Terlambat</span><span class="rc-row-val">${d.student.lateCount}×</span></div>`;
+      html+=`<div class="rc-row"><span class="rc-row-lbl">Total Poin</span><span class="rc-row-val" style="color:var(--sky)">${d.student.totalPoints}</span></div>`;
+    }
+  }else{html+=`<div class="rc-meta" style="color:var(--dim)">${d.message}</div>`}
+  html+='</div>';box.innerHTML=html;
+  bkBox.innerHTML=d.bkWarning?`<div class="bk-warn"><div class="bk-warn-title">⚠️ PERINGATAN BK!</div><div class="bk-warn-txt">${d.bkMessage}</div></div>`:'';
+  if(d.student)addHist(d);
+}
+function addHist(d){
+  const box=document.getElementById('histBox');
+  const now=new Date().toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit'});
+  const dotClr=d.success?(d.type==='terlambat'?'var(--warn)':'var(--success)'):'var(--danger)';
+  const item=document.createElement('div');item.className='hist-item';
+  item.innerHTML=`<div class="hist-dot" style="background:${dotClr}"></div><div style="flex:1;font-weight:600">${d.student?.name||'?'}</div><div style="font-family:'JetBrains Mono',monospace;color:var(--dim2)">${now}</div>`;
+  box.insertBefore(item,box.firstChild);if(box.children.length>8)box.removeChild(box.lastChild);
+}
+async function updateStats(){
+  const r=await fetch('/api/stats');const d=await r.json();
+  document.getElementById('msH').textContent=d.hadir||0;document.getElementById('msT').textContent=d.terlambat||0;
+  document.getElementById('msI').textContent=d.izin||0;document.getElementById('msS').textContent=d.sakit||0;
+  const ss=document.getElementById('sessStatus');
+  ss.className='sess-status ss-active';
+  ss.innerHTML='<div class="pulse-dot active"></div>Sesi Aktif — '+d.total_scanned+' scan';
+}
+updateStats();setInterval(updateStats,20000);
+document.getElementById('manIn').addEventListener('keydown',e=>{if(e.key==='Enter')manScan()});
+</script>
+</body></html>
